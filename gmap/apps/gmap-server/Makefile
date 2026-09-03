@@ -3,13 +3,13 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=gmap-server
-PKG_VERSION:=v3.11.0
+PKG_VERSION:=v3.12.0
 SHORT_DESCRIPTION:=Service implementing the gmap data model
 
-PKG_SOURCE:=gmap-server-v3.11.0.tar.gz
-PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/components/gmap/applications/gmap-server/-/archive/v3.11.0
-PKG_HASH:=adc75431d16eb125020e88e438666022a38dae1e929775ff755a373fddcabf94
-PKG_BUILD_DIR:=$(BUILD_DIR)/gmap-server-v3.11.0
+PKG_SOURCE:=gmap-server-v3.12.0.tar.gz
+PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/components/gmap/applications/gmap-server/-/archive/v3.12.0
+PKG_HASH:=70aeed505969d3b52dba4a57997ac4c26577ed09fa8eeaa9998d3a88a6b7eb85
+PKG_BUILD_DIR:=$(BUILD_DIR)/gmap-server-v3.12.0
 PKG_MAINTAINER:=Soft At Home <support.opensource@softathome.com>
 PKG_LICENSE:=BSD-2-Clause-Patent
 PKG_LICENSE_FILES:=LICENSE
@@ -38,6 +38,7 @@ define Package/$(PKG_NAME)
   DEPENDS += +libamxp
   DEPENDS += +libamxb
   DEPENDS += +libamxo
+  DEPENDS += +libamxs
   DEPENDS += +libgmap-client
   DEPENDS += +libsahtrace
   DEPENDS += +libuuid
