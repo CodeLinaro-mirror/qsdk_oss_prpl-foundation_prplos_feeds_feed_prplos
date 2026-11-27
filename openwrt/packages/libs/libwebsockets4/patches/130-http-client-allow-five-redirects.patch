@@ -1,0 +1,41 @@
+From 5cab464794c3661543f624fdf2495eec18df9e72 Mon Sep 17 00:00:00 2001
+From: Dayanidhi Singla <dayanidhi.singla_ext@softathome.com>
+Date: Thu, 26 Nov 2026 10:30:00 +0530
+Subject: [PATCH] http: allow five consecutive client redirects
+
+TR-069 certification test 5_032 requires the CPE to follow five
+consecutive HTTP redirects. lws_client_reset currently rejects the fifth
+redirect because it returns an error when four redirects have already been
+followed.
+
+Set the maximum to five and reject only an additional redirect. Use a
+named limit and a greater-than-or-equal comparison to make the boundary
+explicit and safe if the counter is unexpectedly above the limit.
+
+Signed-off-by: Dayanidhi Singla <dayanidhi.singla_ext@softathome.com>
+---
+ lib/roles/http/client/client-http.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+--- a/lib/roles/http/client/client-http.c
++++ b/lib/roles/http/client/client-http.c
+@@ -1577,6 +1577,8 @@ static uint8_t hnames2[] = {
+ 	_WSI_TOKEN_CLIENT_IFACE
+ };
+ 
++#define LWS_HTTP_CLIENT_MAX_REDIRECTS 5
++
+ /**
+  * lws_client_reset() - retarget a connected wsi to start over with a new
+  * 			connection (ie, redirect)
+@@ -1609,7 +1611,7 @@ lws_client_reset(struct lws **pwsi, int
+ 	lwsl_debug("%s: %s: redir %d: %s\n", __func__, lws_wsi_tag(wsi),
+ 			wsi->redirects, address);
+ 
+-	if (wsi->redirects == 4) {
++	if (wsi->redirects >= LWS_HTTP_CLIENT_MAX_REDIRECTS) {
+ 		lwsl_err("%s: Too many redirects\n", __func__);
+ 		return NULL;
+ 	}
+-- 
+2.43.0
