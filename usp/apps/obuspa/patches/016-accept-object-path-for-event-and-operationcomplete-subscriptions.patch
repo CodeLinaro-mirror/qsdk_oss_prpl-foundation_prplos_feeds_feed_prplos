@@ -1,0 +1,157 @@
+From: Peter De Herdt <peter.deherdt@softathome.com>
+Date: Mon, 30 Nov 2026 13:30:00 +0100
+Subject: [PATCH] subscription: accept an object path for Event and
+ OperationComplete
+
+TR-181 (Device:2.20, see the link below) says about
+Device.LocalAgent.Subscription.{i}.ReferenceList, for the NotifType
+Event: "may be either a Path Name, Search Path, or Event
+reference; if an Object Path (one type of Path Name) then it is treated
+like a filter match such that all supported Events in all objects below
+this point will be relevant for the subscription." It says the same for
+OperationComplete, with commands in place of events.
+
+PATH_RESOLVER_ValidatePath() refuses such a subscription. An Event
+subscription must end in '!' and an OperationComplete subscription must
+end in '()'. The only object path it accepts is "Device.":
+
+PATH_RESOLVER_ValidatePath: ReferenceList 'Device.Greeter.' should end in '!' for NotifType=Event
+
+The path resolver itself already handles an object path for both
+types: ExpandPath() resolves a partial path for kResolveOp_SubsEvent
+and kResolveOp_SubsOper, and ResolvePartialPath() collects the events
+and the commands below it.
+
+Accept an object path, which ends in '.', for both types. A path that
+ends in '!' for Event, or in '()' for OperationComplete, is handled as
+before. Any other path is refused: the name of a parameter, a command
+for Event, an event for OperationComplete.
+
+A USP Service can send an event that it did not register in the data
+model of the Broker, for a subscription on one of its objects.
+DEVICE_SUBSCRIPTION_RouteNotificationWithFds() dropped such a Notify,
+because it found no data model node for the path of the event. Check
+the permission on the event when the data model has it. Otherwise,
+check it on the object of the event (the obj_path of the Notify), but
+only when the subscribed path is an object path and that object is at
+or below it. Any other event that is not in the data model is still
+dropped. So the Broker does not pass on an unregistered event for an
+object outside the subscription. A permission that is set on one event
+is still used for that event.
+
+Limits: a subscription on "Device." still passes only the events that
+the USP Services registered. The check above leaves out "Device.".
+"Device." matches every object. For "Device.", the Broker subscribes
+each USP Service only on the events that it registered. A subscribed
+path with a search expression also passes only registered events,
+because TEXT_UTILS_IsPathMatch() does not evaluate search expressions.
+An object path that covers the objects of more than one USP Service is
+not tested.
+
+The table of test cases in path_resolver.c, which is not compiled, gets
+the new cases.
+
+References: PCF-1287, PCF-2869
+Link: https://usp-data-models.broadband-forum.org/tr-181-2-20-0-usp.html#D.Device:2.Device.LocalAgent.Subscription.ReferenceList
+Upstream-Status: Pending
+Signed-off-by: Peter De Herdt <peter.deherdt@softathome.com>
+
+---
+diff --git a/src/core/device_subscription.c b/src/core/device_subscription.c
+index 3577167eb910..2c310d07d9ae 100644
+--- a/src/core/device_subscription.c
++++ b/src/core/device_subscription.c
+@@ -881,6 +881,7 @@ int DEVICE_SUBSCRIPTION_RouteNotificationWithFds(Usp__Msg *usp, int instance, ch
+     char *reboot_reason;
+     char *firmware_updated;
+     int err;
++    int len;
+     combined_role_t combined_role;
+     dm_node_t *node;
+     dm_instances_t inst;
+@@ -898,7 +899,21 @@ int DEVICE_SUBSCRIPTION_RouteNotificationWithFds(Usp__Msg *usp, int instance, ch
+         case USP__NOTIFY__NOTIFICATION_EVENT:
+             notify_type = kSubNotifyType_Event;
+             perm_mask = PERMIT_SUBS_EVT_OPER_COMP;
++            // The permission is checked on the event when the data model has it. A subscription on an object
++            // also passes events that the USP Service did not register. Those are checked on the object of the
++            // event (the obj_path of the Notify), but only when subscribed_path is an object path without a
++            // search expression, and that object is at or below it. Otherwise buf keeps the path of the event,
++            // DM_PRIV_GetNodeFromPath() after this switch finds no node for it, and the function drops the
++            // Notify. 'Device.' is left out: it matches every object, and on 'Device.' the Broker subscribes
++            // the USP Service only on the events that it registered.
+             USP_SNPRINTF(buf, sizeof(buf), "%s%s", notify->event->obj_path, notify->event->event_name);
++            len = strlen(subscribed_path);
++            if ((DM_PRIV_GetNodeFromPath(buf, NULL, NULL, SUBSTITUTE_SEARCH_EXPRS|DONT_LOG_ERRORS) == NULL) &&
++                (len > 0) && (subscribed_path[len-1] == '.') && (strcmp(subscribed_path, dm_root) != 0) &&
++                (TEXT_UTILS_IsPathMatch(notify->event->obj_path, subscribed_path) == true))
++            {
++                USP_SNPRINTF(buf, sizeof(buf), "%s", notify->event->obj_path);
++            }
+             path = buf;
+             break;
+ 
+diff --git a/src/core/path_resolver.c b/src/core/path_resolver.c
+index cb5a7870cb53..1f5b91ad567d 100644
+--- a/src/core/path_resolver.c
++++ b/src/core/path_resolver.c
+@@ -419,29 +419,35 @@ int PATH_RESOLVER_ValidatePath(char *path, subs_notify_t notify_type)
+     switch(notify_type)
+     {
+         case kSubNotifyType_OperationComplete:
+-            // OperationComplete subscriptions must end in '()'
+-            if (strcmp(&last_segment[len-2], "()") != 0)
++            // OperationComplete subscriptions refer to a command (ending in '()') or to an object (ending in '.')
++            // An object selects the commands of all objects below it (TR-181 Device.LocalAgent.Subscription.{i}.ReferenceList)
++            if ((len >= 2) && (strcmp(&last_segment[len-2], "()") == 0))
+             {
+-                USP_ERR_SetMessage("%s: ReferenceList '%s' should end in '()' for NotifType=OperationComplete", __FUNCTION__, path);
++                // Remove the trailing '()'
++                last_segment[len-2] = '\0';
++            }
++            else if (path[strlen(path)-1] != '.')
++            {
++                USP_ERR_SetMessage("%s: ReferenceList '%s' should be an object path or end in '()' for NotifType=OperationComplete", __FUNCTION__, path);
+                 err = USP_ERR_INVALID_PATH;
+                 goto exit;
+             }
+-
+-            // Remove the trailing '()'
+-            last_segment[len-2] = '\0';
+             break;
+ 
+         case kSubNotifyType_Event:
+-            // USP Event subscriptions must end in '!'
+-            if (last_segment[len-1] != '!')
++            // Event subscriptions refer to an event (ending in '!') or to an object (ending in '.')
++            // An object selects the events of all objects below it (TR-181 Device.LocalAgent.Subscription.{i}.ReferenceList)
++            if ((len >= 1) && (last_segment[len-1] == '!'))
+             {
+-                USP_ERR_SetMessage("%s: ReferenceList '%s' should end in '!' for NotifType=Event", __FUNCTION__, path);
++                // Remove the trailing '!'
++                last_segment[len-1] = '\0';
++            }
++            else if (path[strlen(path)-1] != '.')
++            {
++                USP_ERR_SetMessage("%s: ReferenceList '%s' should be an object path or end in '!' for NotifType=Event", __FUNCTION__, path);
+                 err = USP_ERR_INVALID_PATH;
+                 goto exit;
+             }
+-
+-            // Remove the trailing '!'
+-            last_segment[len-1] = '\0';
+             break;
+ 
+         case kSubNotifyType_ValueChange:
+@@ -2747,6 +2753,11 @@ validate_path_test_case_t validate_path_test_cases[] =
+     {"Device.Reboot()",                                                 kSubNotifyType_OperationComplete,   USP_ERR_OK },
+     {"Device.Boot",                                                     kSubNotifyType_Event,               USP_ERR_INVALID_PATH },
+     {"Device.Boot!",                                                    kSubNotifyType_Event,               USP_ERR_OK },
++    {"Device.LocalAgent.",                                              kSubNotifyType_Event,               USP_ERR_OK },
++    {"Device.BulkData.Profile.1.",                                      kSubNotifyType_Event,               USP_ERR_OK },
++    {"Device.Reboot()",                                                 kSubNotifyType_Event,               USP_ERR_INVALID_PATH },
++    {"Device.DeviceInfo.",                                              kSubNotifyType_OperationComplete,   USP_ERR_OK },
++    {"Device.Boot!",                                                    kSubNotifyType_OperationComplete,   USP_ERR_INVALID_PATH },
+     {"Device.Boot!",                                                    kSubNotifyType_ValueChange,         USP_ERR_INVALID_PATH },
+     {"Device.Reboot()",                                                 kSubNotifyType_ObjectCreation,      USP_ERR_NOT_A_TABLE },
+     {"Device.LocalAgent.Subscription.*.Enable",                         kSubNotifyType_ValueChange,         USP_ERR_OK },
