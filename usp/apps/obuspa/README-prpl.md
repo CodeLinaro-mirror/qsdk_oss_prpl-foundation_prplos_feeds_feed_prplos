@@ -28,3 +28,17 @@ register the hook, and when the hook is called, extract their values and
 load the given security credentials.
 
 Add support for pkcs#11 private key URI as well as file path.
+
+## 016-accept-object-path-for-event-and-operationcomplete-subscriptions.patch
+
+Accept an object path in the ReferenceList of an Event or OperationComplete subscription
+
+[TR-181](https://usp-data-models.broadband-forum.org/tr-181-2-20-0-usp.html#D.Device:2.Device.LocalAgent.Subscription.ReferenceList)
+allows an object path in `Device.LocalAgent.Subscription.{i}.ReferenceList`
+for the NotifType `Event` and `OperationComplete`: all events, or all commands,
+of the objects below it are then relevant for the subscription. obuspa only
+accepted a path that ends in `!` or `()`, and `Device.`.
+
+With this patch an object path is accepted for both types. A Notify for an event
+that the USP Service did not register in the data model is checked against the
+permissions of the object that sent it.
