@@ -3,13 +3,14 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=libimtp
-PKG_VERSION:=v2.9.1
+PKG_VERSION:=dev_v12
 SHORT_DESCRIPTION:=connects two USP endpoints over Unix domain socket
 
-PKG_SOURCE:=libimtp-v2.9.1.tar.gz
-PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/components/core/libraries/libimtp/-/archive/v2.9.1
-PKG_HASH:=bc27e06aba2e8dc3dd9dc1c7fa0b48eac41e9a75e09c5161fa9eae0e5588d99d
-PKG_BUILD_DIR:=$(BUILD_DIR)/libimtp-v2.9.1
+PKG_SOURCE_PROTO:=git
+PKG_SOURCE_VERSION:=dev_v12
+PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/components/core/libraries/libimtp.git
+PKG_MIRROR_HASH:=skip
+PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
 PKG_MAINTAINER:=Soft At Home <support.opensource@softathome.com>
 PKG_LICENSE:=BSD-2-Clause-Patent
 PKG_LICENSE_FILES:=LICENSE
