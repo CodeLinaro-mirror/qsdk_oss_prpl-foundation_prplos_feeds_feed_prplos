@@ -8,17 +8,55 @@ include <tunables/global>
 
 # No template variables specified
 
-profile tr181-flashmonitor /usr/bin/tr181-flashmonitor flags=(attach_disconnected, complain) {
-  include <abstractions/base>
+profile tr181-flashmonitor /usr/bin/tr181-flashmonitor flags=(attach_disconnected) {
+  capability chown,
+  capability dac_read_search,
+  capability dac_override,
+  capability setuid,
+  capability setgid,
 
   /usr/bin/tr181-flashmonitor mr,
-
-  # No abstractions specified
-
-  # No policy groups specified
-
-  # No read paths specified
-
-  # No write paths specified
+  /etc/amx/global.d/ r,
+  /etc/amx/global.d/** r,
+  /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
+  /etc/amx/modules/mod_sahtrace.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/amx/tr181-flashmonitor/ r,
+  /etc/amx/tr181-flashmonitor/** r,
+  /etc/amx/tr181-flashmonitor/extensions/ r,
+  /etc/amx/tr181-flashmonitor/extensions/tr181-flashmonitor_usp.odl r,
+  /etc/config/tr181-flashmonitor/ rw,
+  /etc/config/tr181-flashmonitor/odl/ rw,
+  /etc/config/tr181-flashmonitor/** rw,
+  /etc/group r,
+  /etc/passwd r,
+  /tmp/run/tr181-flashmonitor.pid w,
+  /lib/libgcc_s.so.* mr,
+  /usr/lib/libamxb.so.* mr,
+  /usr/lib/libamxc.so.* mr,
+  /usr/lib/libamxd.so.* mr,
+  /usr/lib/libamxj.so.* mr,
+  /usr/lib/libamxm.so.* mr,
+  /usr/lib/libamxo.so.* mr,
+  /usr/lib/libamxp.so.* mr,
+  /usr/lib/libamxs.so.* mr,
+  /usr/lib/libamxrt.so.* mr,
+  /usr/lib/libcap-ng.so.* mr,
+  /usr/lib/libevent*.so.* mr,
+  /usr/lib/liburiparser.so.* mr,
+  /usr/lib/libyajl.so.* mr,
+  /usr/lib/amx/modules/mod-sahtrace.so mr,
+  /lib/libsahtrace*.so* mr,
+  /lib/libubus*.so* mr,
+  /lib/libubox*.so* mr,
+  /usr/lib/libimtp*.so* mr,
+  /usr/lib/libusp*.so* mr,
+  /usr/lib/libprotobuf-c.so mr,
+  /usr/bin/mods/amxb/ r,
+  /usr/bin/mods/amxb/** mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
+  /usr/lib/amx/tr181-flashmonitor/ r,
+  /usr/lib/amx/tr181-flashmonitor/tr181-flashmonitor.so mr,
 }
-

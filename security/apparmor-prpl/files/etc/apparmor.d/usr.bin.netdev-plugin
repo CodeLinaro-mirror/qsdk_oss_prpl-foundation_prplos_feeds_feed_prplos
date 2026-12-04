@@ -8,15 +8,22 @@ include <tunables/global>
 
 # No template variables specified
 
-profile netdev-plugin /usr/bin/netdev-plugin flags=(attach_disconnected, complain) {
+profile netdev-plugin /usr/bin/netdev-plugin flags=(attach_disconnected, mediate_deleted) {
   include <abstractions/base>
   include <abstractions/nameservice>
 
+  capability chown,
+  capability setuid,
+  capability setgid,
+  capability net_admin,
+
   /usr/bin/netdev-plugin mr,
   /etc/amx/global.d/ r,
-  /etc/amx/global.d/01_global_variables.odl r,
+  /etc/amx/global.d/** r,
   /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
   /etc/amx/modules/mod_sahtrace.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
   /etc/amx/netdev-plugin/mibs/ r,
   /etc/amx/netdev-plugin/mibs/bridge.odl r,
   /etc/amx/netdev-plugin/mibs/bridge_port.odl r,
@@ -33,9 +40,19 @@ profile netdev-plugin /usr/bin/netdev-plugin flags=(attach_disconnected, complai
   /etc/amx/netdev-plugin/netdev_rpc_functions.odl r,
   /etc/amx/netdev-plugin/netdev_rule.odl r,
   /etc/amx/netdev-plugin/netdev_stats.odl r,
+  /etc/amx/netdev-plugin/netdev_caps.odl r,
+  /etc/config/netdev-plugin/ rw,
+  /etc/config/netdev-plugin/odl/ rw,
+  /etc/config/netdev-plugin/** rw,
+  /etc/group r,
+  /etc/passwd r,
   /proc/uptime r,
+  /tmp/run/netdev-plugin.pid w,
   /usr/bin/mods/amxb/ r,
-  /usr/bin/mods/amxb/05-mod-amxb-ubus.so mr,
-
+  /usr/bin/mods/amxb/** mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
+  /usr/lib/amx/netdev-plugin/ r,
+  /usr/lib/amx/netdev-plugin/netdev-plugin.so mr,
+  /usr/lib/libnetmodel*.so* mr,
 }
-

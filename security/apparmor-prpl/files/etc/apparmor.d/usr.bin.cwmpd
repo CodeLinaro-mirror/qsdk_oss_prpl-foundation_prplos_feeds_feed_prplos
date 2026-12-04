@@ -2,7 +2,7 @@ abi <abi/3.0>,
 
 include <tunables/global>
 
-profile cwmpd /usr/bin/cwmpd flags=(attach_disconnected, complain) {
+profile cwmpd /usr/bin/cwmpd flags=(attach_disconnected, mediate_deleted) {
   include <abstractions/base>
   include <abstractions/nameservice>
 
@@ -36,5 +36,5 @@ profile cwmpd /usr/bin/cwmpd flags=(attach_disconnected, complain) {
   /etc/amx/modules/global_variables.odl r,
   /etc/ssl/modules.cnf.d/pkcs11.cnf r,
   /etc/config/autocert/cpe.crt r,
-  /usr/share/ca-certificates/ca.crt r
+  /usr/share/ca-certificates/ca.crt r,
 }

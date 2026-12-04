@@ -8,17 +8,40 @@ include <tunables/global>
 
 # No template variables specified
 
-profile tr181-ipdiagnostics /usr/bin/tr181-ipdiagnostics flags=(attach_disconnected, complain) {
+profile tr181-ipdiagnostics /usr/bin/tr181-ipdiagnostics flags=(attach_disconnected, mediate_deleted) {
   include <abstractions/base>
 
+  capability chown,
+  capability dac_override,
+  capability kill,
+  capability net_raw,
+  capability setgid,
+  capability setuid,
+
   /usr/bin/tr181-ipdiagnostics mr,
-
-  # No abstractions specified
-
-  # No policy groups specified
-
-  # No read paths specified
-
-  # No write paths specified
+  /etc/amx/global.d/ r,
+  /etc/amx/global.d/** r,
+  /etc/amx/modules/global_ip_interfaces.odl r,
+  /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
+  /etc/amx/modules/mod_sahtrace.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/amx/tr181-ipdiagnostics/extensions/ r,
+  /etc/amx/tr181-ipdiagnostics/extensions/tr181-ipdiagnostics_usp.odl r,
+  /etc/amx/tr181-ipdiagnostics/ r,
+  /etc/amx/tr181-ipdiagnostics/** r,
+  /etc/config/tr181-ipdiagnostics/ rw,
+  /etc/config/tr181-ipdiagnostics/odl/ rw,
+  /etc/config/tr181-ipdiagnostics/** rw,
+  /etc/group r,
+  /etc/passwd r,
+  /tmp/run/tr181-ipdiagnostics.pid w,
+  /usr/bin/mods/amxb/ r,
+  /usr/bin/mods/amxb/** mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
+  /usr/lib/amx/tr181-ipdiagnostics/ r,
+  /usr/lib/amx/tr181-ipdiagnostics/tr181-ipdiagnostics.so mr,
+  /usr/lib/amx/tr181-ipdiagnostics/modules r,
+  /usr/lib/amx/tr181-ipdiagnostics/modules/** mr,
 }
-

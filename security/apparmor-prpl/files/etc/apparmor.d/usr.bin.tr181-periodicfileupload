@@ -3,22 +3,76 @@
 # ###AUTHOR###
 # ###COPYRIGHT###
 # ###COMMENT###
-
 include <tunables/global>
 
 # No template variables specified
 
-profile tr181-periodicfileupload /usr/bin/tr181-periodicfileupload flags=(attach_disconnected, complain) {
+profile tr181-periodicfileupload /usr/bin/tr181-periodicfileupload flags=(attach_disconnected, mediate_deleted) {
   include <abstractions/base>
 
+  capability dac_override,
+  capability setuid,
+  capability setgid,
+  capability dac_read_search,
+
   /usr/bin/tr181-periodicfileupload mr,
+  /bin/busybox rix,
+  /bin/busybox r,
+  /data/oops/ r,
+  /dev/null rw,
+  /dev/tty rw,
 
-  # No abstractions specified
-
-  # No policy groups specified
-
-  # No read paths specified
-
-  # No write paths specified
+  /etc/amx/cli/ba-cli.conf r,
+  /etc/amx/cli/ba-cli.init r,
+  /etc/amx/global.d/ r,
+  /etc/amx/global.d/** r,
+  /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
+  /etc/amx/modules/mod_pcm_svc.odl r,
+  /etc/amx/modules/mod_sahtrace.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/amx/tr181-periodicfileupload/extensions/ r,
+  /etc/amx/tr181-periodicfileupload/extensions/tr181-periodicfileupload.odl r,
+  /etc/amx/tr181-periodicfileupload/ r,
+  /etc/amx/tr181-periodicfileupload/** r,
+  /etc/config/tr181-periodicfileupload rw,
+  /etc/config/tr181-periodicfileupload/odl/ rw,
+  /etc/config/tr181-periodicfileupload/odl/** rw,
+  /etc/group r,
+  /etc/passwd r,
+  /lib/libc.so r,
+  /lib/libgcc_s.so.* r,
+  /lib/libubox.so.* r,
+  /lib/libubus.so.* r,
+  /proc/sys/kernel/cap_last_cap r,
+  /tmp/run/tr181-periodicfileupload.pid w,
+  /tmp/faults.tar rw,
+  /tmp/oops.tar rw,
+  /tmp/run/ubus/ubus.sock r,
+  /usr/bin/amx-cli rix,
+  /usr/bin/mods/amxb/ r,
+  /usr/bin/mods/amxb/** mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
+  /usr/bin/periodicfileupload/post_faults.sh rix,
+  /usr/bin/periodicfileupload/post_oops.sh rix,
+  /usr/bin/periodicfileupload/pre_faults.sh rix,
+  /usr/bin/periodicfileupload/pre_oops.sh rix,
+  /usr/lib/amx/amx-cli/mod-ba-cli.so mr,
+  /usr/lib/libamxa.so.* mr,
+  /usr/lib/libamxb.so.* mr,
+  /usr/lib/libamxc.so.* mr,
+  /usr/lib/libamxd.so.* mr,
+  /usr/lib/libamxj.so.* mr,
+  /usr/lib/libamxm.so.* mr,
+  /usr/lib/libamxo.so.* mr,
+  /usr/lib/libamxp.so.* mr,
+  /usr/lib/libamxs.so.* mr,
+  /usr/lib/libamxt.so.* mr,
+  /usr/lib/libcap-ng.so.* mr,
+  /usr/lib/libevent-*.so.* mr,
+  /usr/lib/liburiparser.so.* mr,
+  /usr/lib/libyajl.so.* mr,
+  /usr/lib/amx/tr181-periodicfileupload/ r,
+  /usr/lib/amx/tr181-periodicfileupload/tr181-periodicfileupload.so mr,
 }
-

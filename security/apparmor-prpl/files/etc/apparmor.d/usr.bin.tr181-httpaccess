@@ -8,17 +8,73 @@ include <tunables/global>
 
 # No template variables specified
 
-profile tr181-httpaccess /usr/bin/tr181-httpaccess flags=(attach_disconnected, complain) {
+profile tr181-httpaccess /usr/bin/tr181-httpaccess flags=(attach_disconnected, mediate_deleted) {
   include <abstractions/base>
 
+  capability chown,
+  capability dac_override,
+  capability kill,
+  capability net_bind_service,
+  capability setgid,
+  capability setuid,
+
   /usr/bin/tr181-httpaccess mr,
-
-  # No abstractions specified
-
-  # No policy groups specified
-
-  # No read paths specified
-
-  # No write paths specified
+  /dev/null rw,
+  /etc/amx/global.d/ r,
+  /etc/amx/global.d/** r,
+  /etc/amx/modules/global_ip_interfaces.odl r,
+  /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
+  /etc/amx/modules/mod_pcm_svc.odl r,
+  /etc/amx/modules/mod_sahtrace.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/amx/tr181-httpaccess/extensions/ r,
+  /etc/amx/tr181-httpaccess/extensions/** r,
+  /etc/amx/tr181-httpaccess/ r,
+  /etc/amx/tr181-httpaccess/** r,
+  /etc/config/tr181-httpaccess/ rw,
+  /etc/config/tr181-httpaccess/odl/ rw,
+  /etc/config/tr181-httpaccess/** rw,
+  /etc/group r,
+  /etc/lighttpd/conf.d/ r,
+  /etc/lighttpd/conf.d/*.conf r,
+  /etc/lighttpd/lighttpd.template r,
+  /etc/lighttpd/mime.conf r,
+  /etc/lighttpd/mod/[0-9]*LocalGUI.conf rw,
+  /etc/lighttpd/mod-lighttpd.conf rw,
+  /etc/lighttpd/mod/ rw,
+  /etc/passwd r,
+  /etc/ssl/modules.cnf.d/legacy.cnf r,
+  /etc/ssl/modules.cnf.d/pkcs11.cnf r,
+  /etc/ssl/modules.cnf.d/ r,
+  /etc/ssl/openssl.cnf r,
+  /lib/libc.so r,
+  /lib/libgcc_s.so.* r,
+  /proc/sys/net/ipv4/tcp_available_ulp r,
+  /tmp/ r,
+  /tmp/etc/ssl/engines.cnf r,
+  /tmp/etc/ssl/providers.cnf r,
+  /tmp/log/lighttpd/error.log w,
+  /tmp/run/lighttpd.pid w,
+  /tmp/run/tr181-httpaccess.pid w,
+  /tmp/TZ r,
+  /usr/bin/mods/amxb/ r,
+  /usr/bin/mods/amxb/** mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
+  /usr/lib/engines-*/pkcs*.so mr,
+  /usr/lib/libcrypto.so.* mr,
+  /usr/lib/libpcre2-8.so.* mr,
+  /usr/lib/libssl.so.* mr,
+  /usr/lib/lighttpd/mod_authn_file.so mr,
+  /usr/lib/lighttpd/mod_auth.so mr,
+  /usr/lib/lighttpd/mod_h[0-9]*.so mr,
+  /usr/lib/lighttpd/mod_openssl.so mr,
+  /usr/lib/lighttpd/mod_proxy.so mr,
+  /usr/lib/ossl-modules/legacy.so mr,
+  /usr/sbin/lighttpd rix,
+  /usr/lib/amx/tr181-httpaccess/ r,
+  /usr/lib/amx/tr181-httpaccess/tr181-httpaccess.so mr,
+  /usr/lib/amx/tr181-httpaccess/modules r,
+  /usr/lib/amx/tr181-httpaccess/modules/** mr,
 }
-

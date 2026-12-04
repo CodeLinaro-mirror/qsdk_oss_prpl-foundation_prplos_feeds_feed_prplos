@@ -2,9 +2,10 @@ abi <abi/3.0>,
 
 include <tunables/global>
 
-profile tr181-pcp /usr/bin/tr181-pcp flags=(attach_disconnected, complain) {
+profile tr181-pcp /usr/bin/tr181-pcp flags=(attach_disconnected, mediate_deleted) {
   include <abstractions/base>
 
+  capability dac_override,
   capability setuid,
   capability setgid,
 
@@ -12,13 +13,18 @@ profile tr181-pcp /usr/bin/tr181-pcp flags=(attach_disconnected, complain) {
   network inet dgram,
   network inet6 dgram,
 
+  /etc/amx/global.d/ r,
+  /etc/amx/global.d/** r,
   /etc/amx/modules/mod_sahtrace.odl r,
   /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
   /etc/amx/modules/usp/local-agent.odl r,
   /etc/amx/tr181-pcp/** r,
   /etc/amx/tr181-device/extensions/01_device-pcp_mapping.odl r,
   /etc/config/tr181-pcp/ rw,
   /etc/config/tr181-pcp/** rw,
+  /etc/group r,
+  /etc/passwd r,
   /etc/hosts r,
   /tmp/run/tr181-pcp.pid w,
   /tmp/resolv.conf r,
@@ -29,5 +35,5 @@ profile tr181-pcp /usr/bin/tr181-pcp flags=(attach_disconnected, complain) {
   /usr/lib/amx/tr181-pcp/ r,
   /usr/lib/amx/tr181-pcp/tr181-pcp.so mr,
   /usr/lib/amx/tr181-pcp/modules/mod-pcp-libpcp.so mr,
-  /usr/lib/libpcp-client.so mr,
+  /usr/lib/libpcp-client.so* mr,
 }

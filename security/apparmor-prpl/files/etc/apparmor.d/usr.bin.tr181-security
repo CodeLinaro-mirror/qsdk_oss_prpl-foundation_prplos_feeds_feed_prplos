@@ -8,17 +8,37 @@ include <tunables/global>
 
 # No template variables specified
 
-profile tr181-security /usr/bin/tr181-security flags=(attach_disconnected, complain) {
+profile tr181-security /usr/bin/tr181-security flags=(attach_disconnected) {
   include <abstractions/base>
 
+  capability dac_override,
+  capability dac_read_search,
+  capability setuid,
+  capability setgid,
+
   /usr/bin/tr181-security mr,
-
-  # No abstractions specified
-
-  # No policy groups specified
-
-  # No read paths specified
-
-  # No write paths specified
+  /etc/amx/global.d/ r,
+  /etc/amx/global.d/** r,
+  /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
+  /etc/amx/modules/mod_sahtrace.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/amx/tr181-security/extensions/ r,
+  /etc/amx/tr181-security/extensions/tr181-security_usp.odl r,
+  /etc/amx/tr181-security/ r,
+  /etc/amx/tr181-security/** r,
+  /etc/config/tr181-security/ rw,
+  /etc/config/tr181-security/odl/ rw,
+  /etc/config/tr181-security/** rw,
+  /etc/config/autocert/ r,
+  /etc/config/autocert/cpe.crt r,
+  /etc/group r,
+  /etc/passwd r,
+  /tmp/run/tr181-security.pid w,
+  /usr/bin/mods/amxb/ r,
+  /usr/bin/mods/amxb/** mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
+  /usr/lib/amx/tr181-security/ r,
+  /usr/lib/amx/tr181-security/tr181-security.so mr,
 }
-

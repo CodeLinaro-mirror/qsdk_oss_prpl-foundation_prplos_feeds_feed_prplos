@@ -8,17 +8,52 @@ include <tunables/global>
 
 # No template variables specified
 
-profile acl-manager /usr/bin/acl-manager flags=(attach_disconnected, complain) {
+profile acl-manager /usr/bin/acl-manager flags=(attach_disconnected) {
   include <abstractions/base>
 
+  capability chown,
+  capability dac_override,
+  capability dac_read_search,
+  capability setuid,
+  capability setgid,
+
   /usr/bin/acl-manager mr,
-
-  # No abstractions specified
-
-  # No policy groups specified
-
-  # No read paths specified
-
-  # No write paths specified
+  /bin/busybox ixr,
+  /cfg/etc/acl/ r,
+  /cfg/etc/acl/admin/ rw,
+  /cfg/etc/acl/admin/** rw,
+  /cfg/etc/acl/cwmp/ rw,
+  /cfg/etc/acl/cwmp/** rw,
+  /cfg/etc/acl/cwmpd/ rw,
+  /cfg/etc/acl/cwmpd/** rw,
+  /cfg/etc/acl/merged/ rw,
+  /cfg/etc/acl/merged/** rw,
+  /cfg/etc/acl/operator/ rw,
+  /cfg/etc/acl/operator/** rw,
+  /cfg/etc/acl/untrusted/ rw,
+  /cfg/etc/acl/untrusted/** rw,
+  /etc/acl/ r,
+  /etc/acl/** r,
+  /etc/amx/acl-manager/ r,
+  /etc/amx/acl-manager/** r,
+  /etc/amx/acl-manager/extensions/ r,
+  /etc/amx/acl-manager/extensions/acl-manager_requires_users.odl r,
+  /etc/config/acl-manager/ rw,
+  /etc/config/acl-manager/odl/ rw,
+  /etc/config/acl-manager/** rw,
+  /etc/amx/global.d/ r,
+  /etc/amx/global.d/** r,
+  /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
+  /etc/amx/modules/mod_sahtrace.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/group r,
+  /etc/passwd r,
+  /tmp/run/acl-manager.pid w,
+  /usr/bin/mods/amxb/ r,
+  /usr/bin/mods/amxb/** mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
+  /usr/lib/amx/acl-manager/ r,
+  /usr/lib/amx/acl-manager/acl-manager.so mr,
 }
-

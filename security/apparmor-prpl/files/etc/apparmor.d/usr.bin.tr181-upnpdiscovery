@@ -8,23 +8,43 @@ include <tunables/global>
 
 # No template variables specified
 
-profile tr181-upnpdiscovery /usr/bin/tr181-upnpdiscovery flags=(attach_disconnected, complain) {
+profile tr181-upnpdiscovery /usr/bin/tr181-upnpdiscovery flags=(attach_disconnected, mediate_deleted) {
   include <abstractions/base>
+
+  capability chown,
+  capability dac_override,
+  capability setuid,
+  capability setgid,
 
   /usr/bin/tr181-upnpdiscovery mr,
   /etc/amx/global.d/ r,
-  /etc/amx/global.d/01_global_variables.odl r,
+  /etc/amx/global.d/** r,
   /etc/amx/modules/global_ip_interfaces.odl r,
   /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
   /etc/amx/modules/mod_sahtrace.odl r,
-  /etc/amx/tr181-upnpdiscovery/tr181-upnpdescription_definition.odl r,
-  /etc/amx/tr181-upnpdiscovery/tr181-upnpdiscovery.odl r,
-  /etc/amx/tr181-upnpdiscovery/tr181-upnpdiscovery_definition.odl r,
-  /etc/amx/tr181-upnpdiscovery/tr181-upnpdiscovery_vars.odl r,
-  /etc/config/tr181-upnpdiscovery/odl/ r,
-  /etc/config/tr181-upnpdiscovery/odl/tr181-upnpdiscovery.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/amx/tr181-upnpdiscovery/ r,
+  /etc/amx/tr181-upnpdiscovery/** r,
+  /etc/amx/tr181-upnpdiscovery/extensions/ r,
+  /etc/amx/tr181-upnpdiscovery/extensions/tr181-upnpdiscovery_usp.odl r,
+  /etc/config/tr181-upnpdiscovery/ rw,
+  /etc/config/tr181-upnpdiscovery/odl/ rw,
+  /etc/config/tr181-upnpdiscovery/** rw,
+  /etc/group r,
+  /etc/passwd r,
+  /etc/ssl/modules.cnf.d/legacy.cnf r,
+  /etc/ssl/modules.cnf.d/pkcs11.cnf r,
+  /etc/ssl/modules.cnf.d/ r,
+  /etc/ssl/openssl.cnf r,
+  /tmp/etc/ssl/engines.cnf r,
+  /tmp/etc/ssl/providers.cnf r,
+  /tmp/run/tr181-upnpdiscovery.pid w,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
   /usr/bin/mods/amxb/ r,
-  /usr/bin/mods/amxb/05-mod-amxb-ubus.so mr,
-
+  /usr/bin/mods/amxb/** mr,
+  /usr/lib/amx/tr181-upnpdiscovery/ r,
+  /usr/lib/amx/tr181-upnpdiscovery/tr181-upnpdiscovery.so mr,
+  /usr/lib/libupnp*.so* mr,
 }
-

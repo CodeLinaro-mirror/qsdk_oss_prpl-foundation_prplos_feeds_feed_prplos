@@ -2,21 +2,42 @@ abi <abi/3.0>,
 
 include <tunables/global>
 
-profile gmap-client /usr/bin/gmap-client flags=(attach_disconnected, complain) {
+profile gmap-client /usr/bin/gmap-client flags=(attach_disconnected) {
   include <abstractions/base>
   include <abstractions/nameservice>
 
   capability net_raw,
+  capability dac_override,
+  capability setuid,
+  capability setgid,
 
   network inet6 raw,
   network packet dgram,
 
+  /usr/bin/gmap-client mr,
+  /etc/amx/global.d/ r,
+  /etc/amx/global.d/** r,
+  /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
+  /etc/amx/modules/mod_sahtrace.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
   /tmp/run/gmap-client.pid w,
   /etc/amx/gmap-client/ r,
   /etc/amx/gmap-client/** r,
+  /etc/config/gmap-client/ rw,
+  /etc/config/gmap-client/** rw,
   /etc/amx/modules/global_trace.odl r,
   /etc/amx/modules/mod_sahtrace.odl r,
   /etc/amx/modules/global_trace.odl r,
+  /etc/group r,
+  /etc/passwd r,
   /usr/bin/mods/amxb/ r,
-  /usr/bin/mods/amxb/05-mod-amxb-ubus.so mr,
+  /usr/bin/mods/amxb/** mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
+  /usr/lib/amx/gmap-client/ r,
+  /usr/lib/amx/gmap-client/gmap-client.so mr,
+  /usr/lib/amx/gmap-client/modules/ r,
+  /usr/lib/amx/gmap-client/modules/** mr,
+  /usr/lib/libgmap-client*.so* mr,
 }

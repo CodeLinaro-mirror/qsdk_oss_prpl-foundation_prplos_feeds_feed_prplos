@@ -8,17 +8,43 @@ include <tunables/global>
 
 # No template variables specified
 
-profile packet-interception /usr/bin/packet-interception flags=(attach_disconnected, complain) {
+profile packet-interception /usr/bin/packet-interception flags=(attach_disconnected) {
   include <abstractions/base>
 
+  capability dac_override,
+  capability net_admin,
+  capability net_raw,
+  capability setuid,
+  capability setgid,
+
+  network inet raw,
+  network inet6 raw,
+
   /usr/bin/packet-interception mr,
-
-  # No abstractions specified
-
-  # No policy groups specified
-
-  # No read paths specified
-
-  # No write paths specified
+  /etc/amx/global.d/ r,
+  /etc/amx/global.d/** r,
+  /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
+  /etc/amx/modules/mod_sahtrace.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/amx/modules/socket.odl r,
+  /etc/amx/modules/socket_definition.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/amx/packet-interception/ r,
+  /etc/amx/packet-interception/** r,
+  /etc/amx/packet-interception/extensions/ r,
+  /etc/amx/packet-interception/extensions/packet-interception_usp.odl r,
+  /etc/config/packet-interception/ rw,
+  /etc/config/packet-interception/odl/ rw,
+  /etc/config/packet-interception/** rw,
+  /etc/group r,
+  /etc/passwd r,
+  /tmp/run/packet-interception.pid w,
+  /usr/bin/mods/amxb/ r,
+  /usr/bin/mods/amxb/** mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
+  /usr/lib/amx/packet-interception/ r,
+  /usr/lib/amx/packet-interception/packet-interception.so mr,
+  /usr/lib/libpacket-interception*.so* mr,
 }
-
