@@ -8,17 +8,42 @@
 
 # No template variables specified
 
-profile tr181-dynamicdns /usr/bin/tr181-dynamicdns flags=(attach_disconnected, complain) {
+profile tr181-dynamicdns /usr/bin/tr181-dynamicdns flags=(attach_disconnected) {
   include <abstractions/base>
 
+  capability chown,
+  capability dac_override,
+  capability dac_read_search,
+  capability setuid,
+  capability setgid,
+
   /usr/bin/tr181-dynamicdns mr,
-
-  # No abstractions specified
-
-  # No policy groups specified
-
-  # No read paths specified
-
-  # No write paths specified
+  /etc/amx/global.d/ r,
+  /etc/amx/global.d/** r,
+  /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
+  /etc/amx/modules/global_ip_interfaces.odl r,
+  /etc/amx/modules/mod_sahtrace.odl r,
+  /etc/amx/modules/mod_pcm_svc.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/amx/tr181-dynamicdns/extensions/ r,
+  /etc/amx/tr181-dynamicdns/extensions/tr181-dynamicdns_usp.odl r,
+  /etc/amx/tr181-dynamicdns/ r,
+  /etc/amx/tr181-dynamicdns/** r,
+  /etc/config/tr181-dynamicdns/ rw,
+  /etc/config/tr181-dynamicdns/odl/ rw,
+  /etc/config/tr181-dynamicdns/** rw,
+  /etc/group r,
+  /etc/passwd r,
+  /tmp/run/tr181-dynamicdns.pid w,
+  /usr/bin/mods/amxb/ r,
+  /usr/bin/mods/amxb/** mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
+  /usr/lib/amx/tr181-dynamicdns/ r,
+  /usr/lib/amx/tr181-dynamicdns/tr181-dynamicdns.so mr,
+  /usr/lib/amx/tr181-dynamicdns/modules/ r,
+  /usr/lib/amx/tr181-dynamicdns/modules/** mr,
+  /usr/share/ddns/default/ r,
+  /usr/share/ddns/default/** r,
 }
-

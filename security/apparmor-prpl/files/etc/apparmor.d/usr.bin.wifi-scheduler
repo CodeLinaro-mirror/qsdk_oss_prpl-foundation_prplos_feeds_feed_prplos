@@ -8,17 +8,34 @@ include <tunables/global>
 
 # No template variables specified
 
-profile wifi-scheduler /usr/bin/wifi-scheduler flags=(attach_disconnected, complain) {
+profile wifi-scheduler /usr/bin/wifi-scheduler flags=(attach_disconnected, mediate_deleted) {
   include <abstractions/base>
 
+  capability dac_override,
+  capability setuid,
+  capability setgid,
+
   /usr/bin/wifi-scheduler mr,
-
-  # No abstractions specified
-
-  # No policy groups specified
-
-  # No read paths specified
-
-  # No write paths specified
+  /etc/amx/global.d/** r,
+  /etc/amx/global.d/ r,
+  /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
+  /etc/amx/modules/mod_pcm_svc.odl r,
+  /etc/amx/modules/mod_sahtrace.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/amx/wifi-scheduler/ r,
+  /etc/amx/wifi-scheduler/** r,
+  /etc/amx/wifi-scheduler/extensions/ r,
+  /etc/amx/wifi-scheduler/extensions/wifi-scheduler_usp.odl r,
+  /etc/config/wifi-scheduler/ rw,
+  /etc/config/wifi-scheduler/odl/ rw,
+  /etc/config/wifi-scheduler/** rw,
+  /tmp/run/wifi-scheduler.pid w,
+  /tmp/TZ r,
+  /usr/bin/mods/amxb/ r,
+  /usr/bin/mods/amxb/** mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
+  /usr/lib/amx/wifi-scheduler/ r,
+  /usr/lib/amx/wifi-scheduler/wifi-scheduler.so mr,
 }
-

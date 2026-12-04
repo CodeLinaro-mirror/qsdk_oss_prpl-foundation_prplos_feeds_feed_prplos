@@ -8,17 +8,41 @@ include <tunables/global>
 
 # No template variables specified
 
-profile tr181-usb /usr/bin/tr181-usb flags=(attach_disconnected, complain) {
+profile tr181-usb /usr/bin/tr181-usb flags=(attach_disconnected, mediate_deleted) {
   include <abstractions/base>
 
+  capability dac_override,
+  capability setuid,
+  capability setgid,
+
   /usr/bin/tr181-usb mr,
-
-  # No abstractions specified
-
-  # No policy groups specified
-
-  # No read paths specified
-
-  # No write paths specified
+  /etc/amx/global.d/ r,
+  /etc/amx/global.d/** r,
+  /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
+  /etc/amx/modules/mod_sahtrace.odl r,
+  /etc/amx/modules/mod_pcm_svc.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/amx/tr181-usb/extensions/ r,
+  /etc/amx/tr181-usb/extensions/tr181-usb.odl r,
+  /etc/amx/tr181-usb/ r,
+  /etc/amx/tr181-usb/** r,
+  /etc/config/tr181-usb/ rw,
+  /etc/config/tr181-usb/odl/ rw,
+  /etc/config/tr181-usb/** rw,
+  /etc/group r,
+  /etc/passwd r,
+  /sys/devices/platform/**/power/control r,
+  /sys/devices/platform/**/power/pm_qos_no_power_off r,
+  /sys/devices/platform/**/power/runtime_status r,
+  /tmp/run/tr181-usb.pid w,
+  /usr/bin/mods/amxb/ r,
+  /usr/bin/mods/amxb/** mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
+  /usr/lib/amx/tr181-usb/ r,
+  /usr/lib/amx/tr181-usb/tr181-usb.so mr,
+  /usr/lib/amx/tr181-usb/modules/ r,
+  /usr/lib/amx/tr181-usb/modules/** mr,
+  /usr/lib/libusb*.so* mr,
 }
-

@@ -8,17 +8,36 @@ include <tunables/global>
 
 # No template variables specified
 
-profile netmodel-clients /usr/bin/netmodel-clients flags=(attach_disconnected, complain) {
+profile netmodel-clients /usr/bin/netmodel-clients flags=(attach_disconnected, mediate_deleted) {
   include <abstractions/base>
+
+  capability chown,
+  capability net_admin,
+  capability net_raw,
+  capability dac_override,
+  capability setuid,
+  capability setgid,
 
   /usr/bin/netmodel-clients mr,
   /etc/amx/global.d/ r,
-  /etc/amx/global.d/01_global_variables.odl r,
+  /etc/amx/global.d/** r,
   /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
   /etc/amx/modules/mod_sahtrace.odl r,
-  /etc/amx/netmodel-clients/netmodel-clients.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/amx/netmodel-clients/ r,
+  /etc/amx/netmodel-clients/** r,
+  /etc/passwd r,
+  /etc/group r,
+  /etc/config/netmodel-clients/ rw,
+  /etc/config/netmodel-clients/odl rw,
+  /etc/config/netmodel-clients/** rw,
+  /tmp/run/netmodel-clients.pid w,
   /usr/bin/mods/amxb/ r,
-  /usr/bin/mods/amxb/05-mod-amxb-ubus.so mr,
-
+  /usr/bin/mods/amxb/** mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
+  /usr/lib/amx/netmodel-clients/ r,
+  /usr/lib/amx/netmodel-clients/netmodel-clients.so mr,
+  /usr/lib/libnetmodel*.so* mr,
 }
-

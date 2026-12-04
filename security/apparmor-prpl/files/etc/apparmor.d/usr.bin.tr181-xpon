@@ -8,29 +8,39 @@ include <tunables/global>
 
 # No template variables specified
 
-profile tr181-xpon /usr/bin/tr181-xpon flags=(attach_disconnected, complain) {
+profile tr181-xpon /usr/bin/tr181-xpon flags=(attach_disconnected, mediate_deleted) {
   include <abstractions/base>
+
+  capability chown,
+  capability dac_override,
+  capability net_admin,
+  capability sys_module,
+  capability setuid,
+  capability setgid,
 
   /usr/bin/tr181-xpon mr,
   /etc/amx/global.d/ r,
-  /etc/amx/global.d/01_global_variables.odl r,
+  /etc/amx/global.d/** r,
   /etc/amx/modules/global_trace.odl r,
   /etc/amx/modules/mod_sahtrace.odl r,
   /etc/amx/modules/usp/local-agent.odl r,
-  /etc/amx/tr181-xpon/defaults.d/ r,
-  /etc/amx/tr181-xpon/defaults.d/00_tr181-xpon_defaults.odl r,
+  /etc/amx/tr181-xpon/ r,
+  /etc/amx/tr181-xpon/** r,
   /etc/amx/tr181-xpon/extensions/ r,
   /etc/amx/tr181-xpon/extensions/tr181-xpon.odl r,
-  /etc/amx/tr181-xpon/tr181-xpon.odl r,
-  /etc/amx/tr181-xpon/tr181-xpon_ANI.odl r,
-  /etc/amx/tr181-xpon/tr181-xpon_EthernetUNI.odl r,
-  /etc/amx/tr181-xpon/tr181-xpon_SoftwareImage.odl r,
-  /etc/amx/tr181-xpon/tr181-xpon_definition.odl r,
-  /etc/config/tr181-xpon w,
+  /etc/config/tr181-xpon/ rw,
+  /etc/config/tr181-xpon/odl/ rw,
+  /etc/config/tr181-xpon/** rw,
+  /etc/passwd r,
+  /etc/group r,
+  /cfg/pcm/tr181-xpon/ w,
+  /tmp/run/tr181-xpon.pid w,
   /usr/bin/mods/amxb/ r,
-  /usr/bin/mods/amxb/05-mod-amxb-ubus.so mr,
+  /usr/bin/mods/amxb/** mr,
   /usr/bin/mods/usp/ r,
-  /usr/bin/mods/usp/mod-amxb-usp.so mr,
-
+  /usr/bin/mods/usp/** mr,
+  /usr/lib/amx/tr181-xpon/ r,
+  /usr/lib/amx/tr181-xpon/tr181-xpon.so mr,
+  /usr/lib/amx/tr181-xpon/modules/ r,
+  /usr/lib/amx/tr181-xpon/modules/** mr,
 }
-

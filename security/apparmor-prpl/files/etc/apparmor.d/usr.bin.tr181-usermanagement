@@ -8,17 +8,44 @@ include <tunables/global>
 
 # No template variables specified
 
-profile tr181-usermanagement /usr/bin/tr181-usermanagement flags=(attach_disconnected, complain) {
+profile tr181-usermanagement /usr/bin/tr181-usermanagement flags=(attach_disconnected) {
   include <abstractions/base>
 
+  capability chown,
+  capability dac_override,
+  capability dac_read_search,
+  capability setuid,
+  capability setgid,
+
   /usr/bin/tr181-usermanagement mr,
-
-  # No abstractions specified
-
-  # No policy groups specified
-
-  # No read paths specified
-
-  # No write paths specified
+  /etc/amx/global.d/ r,
+  /etc/amx/global.d/** r,
+  /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
+  /etc/amx/modules/mod_pcm_svc.odl r,
+  /etc/amx/modules/mod_sahtrace.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/amx/tr181-usermanagement/extensions/ r,
+  /etc/amx/tr181-usermanagement/extensions/tr181-usermanagement_usp.odl r,
+  /etc/amx/tr181-usermanagement/ r,
+  /etc/amx/tr181-usermanagement/** r,
+  /etc/config/tr181-usermanagement/ rw,
+  /etc/config/tr181-usermanagement/odl/ rw,
+  /etc/config/tr181-usermanagement/** rw,
+  /etc/group rw,
+  /etc/group.backup w,
+  /etc/group.new rw,
+  /etc/passwd rw,
+  /etc/passwd.backup w,
+  /etc/passwd.new rw,
+  /etc/shadow rw,
+  /etc/shadow.backup w,
+  /etc/shadow.new rw,
+  /tmp/run/tr181-usermanagement.pid w,
+  /usr/bin/mods/amxb/ r,
+  /usr/bin/mods/amxb/** mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
+  /usr/lib/amx/tr181-usermanagement/ r,
+  /usr/lib/amx/tr181-usermanagement/tr181-usermanagement.so mr,
 }
-

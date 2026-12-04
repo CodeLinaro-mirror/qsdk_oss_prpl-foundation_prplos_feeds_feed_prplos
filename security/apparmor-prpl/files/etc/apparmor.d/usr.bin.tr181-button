@@ -8,18 +8,37 @@ include <tunables/global>
 
 # No template variables specified
 
-profile tr181-button /usr/bin/tr181-button flags=(attach_disconnected, complain) {
+profile tr181-button /usr/bin/tr181-button flags=(attach_disconnected) {
   include <abstractions/base>
 
+  capability chown,
+  capability dac_override,
+  capability dac_read_search,
+  capability setuid,
+  capability setgid,
+
   /usr/bin/tr181-button mr,
-
-
-  # No abstractions specified
-
-  # No policy groups specified
-
-  # No read paths specified
-
-  # No write paths specified
+  /dev/input/event0 r,
+  /etc/amx/global.d/ r,
+  /etc/amx/global.d/** r,
+  /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
+  /etc/amx/modules/mod_sahtrace.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/amx/tr181-button/extensions/ r,
+  /etc/amx/tr181-button/extensions/tr181-button_usp.odl r,
+  /etc/amx/tr181-button/ r,
+  /etc/amx/tr181-button/** r,
+  /etc/config/tr181-button/ rw,
+  /etc/config/tr181-button/odl/ rw,
+  /etc/config/tr181-button/** rw,
+  /etc/group r,
+  /etc/passwd r,
+  /tmp/run/tr181-button.pid w,
+  /usr/bin/mods/amxb/ r,
+  /usr/bin/mods/amxb/** mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
+  /usr/lib/amx/tr181-button/ r,
+  /usr/lib/amx/tr181-button/tr181-button.so mr,
 }
-

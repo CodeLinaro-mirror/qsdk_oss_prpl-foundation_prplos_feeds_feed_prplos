@@ -8,17 +8,40 @@ include <tunables/global>
 
 # No template variables specified
 
-profile tr181-dnssd /usr/bin/tr181-dnssd flags=(attach_disconnected, complain) {
+profile tr181-dnssd /usr/bin/tr181-dnssd flags=(attach_disconnected) {
   include <abstractions/base>
 
+  capability dac_override,
+  capability setuid,
+  capability setgid,
+  capability kill,
+  capability setfcap,
+
   /usr/bin/tr181-dnssd mr,
-
-  # No abstractions specified
-
-  # No policy groups specified
-
-  # No read paths specified
-
-  # No write paths specified
+  /etc/amx/global.d/ r,
+  /etc/amx/global.d/** r,
+  /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
+  /etc/amx/modules/mod_sahtrace.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/amx/tr181-dnssd/extensions/ r,
+  /etc/amx/tr181-dnssd/extensions/tr181-dnssd_usp.odl r,
+  /etc/amx/tr181-dnssd/ r,
+  /etc/amx/tr181-dnssd/** r,
+  /etc/config/tr181-dnssd/ rw,
+  /etc/config/tr181-dnssd/odl/ rw,
+  /etc/config/tr181-dnssd/** rw,
+  /etc/umdns/usp-agt-mqtt.json w,
+  /etc/group r,
+  /etc/passwd r,
+  /tmp/run/tr181-dnssd.pid w,
+  /usr/bin/mods/amxb/ r,
+  /usr/bin/mods/amxb/** mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
+  /usr/lib/amx/tr181-dnssd/ r,
+  /usr/lib/amx/tr181-dnssd/tr181-dnssd.so mr,
+  /usr/lib/amx/tr181-dnssd/modules/ r,
+  /usr/lib/amx/tr181-dnssd/modules/* mr,
+  /usr/sbin/umdns rix,
 }
-

@@ -8,21 +8,32 @@ include <tunables/global>
 
 # No template variables specified
 
-profile wifi-sensing /usr/bin/wifi-sensing flags=(attach_disconnected, complain) {
+profile wifi-sensing /usr/bin/wifi-sensing flags=(attach_disconnected, mediate_deleted) {
   include <abstractions/base>
+
+  capability dac_override,
+  capability setuid,
+  capability setgid,
 
   /usr/bin/wifi-sensing mr,
   /etc/amx/global.d/ r,
-  /etc/amx/global.d/01_global_variables.odl r,
+  /etc/amx/global.d/** r,
   /etc/amx/modules/global_trace.odl r,
   /etc/amx/modules/mod_sahtrace.odl r,
-  /etc/amx/wifi-sensing/wifi-sensing.odl r,
-  /etc/amx/wifi-sensing/wifi-sensing_definition.odl r,
-  /etc/config/wifi-sensing/ r,
-  /etc/config/wifi-sensing/wifi-sensing.odl rw,
-  /etc/config/wifi-sensing/wifi-sensing.odl.tmp rw,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/amx/wifi-sensing/ r,
+  /etc/amx/wifi-sensing/** r,
+  /etc/amx/wifi-sensing/extensions/ r,
+  /etc/amx/wifi-sensing/extensions/dm_mapper_cfg.odl r,
+  /etc/config/wifi-sensing/ rw,
+  /etc/config/wifi-sensing/odl/ rw,
+  /etc/config/wifi-sensing/** rw,
+  /tmp/run/wifi-sensing.pid w,
+  /tmp/run/wifisensing/session*.sock w,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
   /usr/bin/mods/amxb/ r,
-  /usr/bin/mods/amxb/05-mod-amxb-ubus.so mr,
-
+  /usr/bin/mods/amxb/** mr,
+  /usr/lib/amx/wifi-sensing/ r,
+  /usr/lib/amx/wifi-sensing/wifi-sensing.so mr,
 }
-

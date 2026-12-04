@@ -2,7 +2,7 @@ abi <abi/3.0>,
 
 include <tunables/global>
 
-profile amx-fcgi /usr/bin/amx-fcgi flags=(attach_disconnected, complain) {
+profile amx-fcgi /usr/bin/amx-fcgi flags=(attach_disconnected) {
   include <abstractions/base>
 
   capability setuid,

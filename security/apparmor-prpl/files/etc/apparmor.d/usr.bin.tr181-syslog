@@ -8,17 +8,92 @@ include <tunables/global>
 
 # No template variables specified
 
-profile tr181-syslog /usr/bin/tr181-syslog flags=(attach_disconnected, complain) {
+profile tr181-syslog /usr/bin/tr181-syslog flags=(attach_disconnected, mediate_deleted) {
   include <abstractions/base>
 
+  capability dac_override,
+  capability chown,
+  capability dac_read_search,
+  capability fowner,
+  capability net_bind_service,
+  capability net_broadcast,
+  capability net_raw,
+  capability syslog,
+  capability setuid,
+  capability setgid,
+
   /usr/bin/tr181-syslog mr,
+  /etc/amx/global.d/ r,
+  /etc/amx/global.d/** r,
+  /etc/amx/modules/global_ip_interfaces.odl r,
+  /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
+  /etc/amx/modules/mod_sahtrace.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/amx/tr181-syslog/extensions/ r,
+  /etc/amx/tr181-syslog/extensions/tr181-syslog_usp.odl r,
+  /etc/amx/tr181-syslog/ r,
+  /etc/amx/tr181-syslog/** r,
+  /etc/config/tr181-syslog/ r,
+  /etc/config/tr181-syslog/odl/ r,
+  /etc/config/tr181-syslog/** rw,
+  /etc/group r,
+  /etc/passwd r,
+  /tmp/run/tr181-syslog.pid w,
+  /tmp/syslog_early_boot rw,
+  /etc/syslog.conf rw,
+  /etc/syslog-ng.conf rw,
+  /etc/syslog-ng.tmp.conf rw,
+  /sys/devices/virtual/thermal/thermal_zone[0-9]*/temp r,
+  /tmp/TZ r,
+  /usr/bin/mods/amxb/ r,
+  /usr/bin/mods/amxb/** mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
+  /usr/lib/amx/tr181-syslog/ r,
+  /usr/lib/amx/tr181-syslog/modules/ r,
+  /usr/lib/amx/tr181-syslog/tr181-syslog.so mr,
+  /usr/lib/amx/tr181-syslog/modules/** mr,
+  /var/log/ rw,
+  /var/log/** rwk,
+  /usr/lib/libsyslog-ng*.so* mr,
+  /usr/sbin/syslog-ng rix,
+  /usr/lib/syslog-ng/ r,
+  /usr/lib/syslog-ng/** mr,
 
-  # No abstractions specified
+  # OpenSSL configuration
+  /etc/ssl/openssl.cnf r,
+  /etc/ssl/modules.cnf.d/ rw,
+  /etc/ssl/modules.cnf.d/legacy.cnf r,
+  /etc/ssl/modules.cnf.d/pkcs11.cnf r,
+  /etc/syslog-ng.d/ r,
+  /usr/share/syslog-ng/include/scl/ r,
 
-  # No policy groups specified
+  # Process information
+  /proc/[0-9]*/cmdline r,
+  /proc/[0-9]*/loginuid r,
+  /proc/[0-9]*/sessionid r,
 
-  # No read paths specified
+  # syslog-ng configuration files
+  /usr/share/syslog-ng/include/scl.conf r,
+  /usr/share/syslog-ng/smart-multi-line.fsm r,
 
-  # No write paths specified
+  # PID file handling
+  /tmp/etc/ssl/engines.cnf r,
+  /tmp/etc/ssl/providers.cnf r,
+  /tmp/syslog-ng.pid rwk,
+
+  /var/lib/syslog-ng/ r,
+  /var/lib/syslog-ng/** rk,
+  /tmp/syslog-ng.pid rwk,
+  /usr/sbin/syslog-ng-ctl ix,
+
+  /usr/share/syslog-ng/include/ r,
+  /usr/share/syslog-ng/include/** r,
+
+  /etc/syslog-ng.d/ r,
+  /etc/syslog-ng.d/** r,
+
+  /tmp/** rw,
+  /proc/** rw,
 }
-

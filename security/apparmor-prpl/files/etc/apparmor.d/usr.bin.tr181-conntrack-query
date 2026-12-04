@@ -8,17 +8,38 @@ include <tunables/global>
 
 # No template variables specified
 
-profile tr181-conntrack-query /usr/bin/tr181-conntrack-query flags=(attach_disconnected, complain) {
+profile tr181-conntrack-query /usr/bin/tr181-conntrack-query flags=(attach_disconnected) {
   include <abstractions/base>
 
+  capability chown,
+  capability dac_read_search,
+  capability dac_override,
+  capability net_admin,
+  capability setuid,
+  capability setgid,
+
   /usr/bin/tr181-conntrack-query mr,
-
-  # No abstractions specified
-
-  # No policy groups specified
-
-  # No read paths specified
-
-  # No write paths specified
+  /etc/amx/global.d/ r,
+  /etc/amx/global.d/** r,
+  /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
+  /etc/amx/modules/mod_sahtrace.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/amx/tr181-conntrack-query/extensions/ r,
+  /etc/amx/tr181-conntrack-query/extensions/tr181-conntrack-query_usp.odl r,
+  /etc/amx/tr181-conntrack-query/ r,
+  /etc/amx/tr181-conntrack-query/** r,
+  /etc/config/tr181-conntrack-query/ rw,
+  /etc/config/tr181-conntrack-query/odl/ rw,
+  /etc/config/tr181-conntrack-query/** rw,
+  /etc/group r,
+  /etc/passwd r,
+  /tmp/run/tr181-conntrack-query.pid w,
+  /usr/bin/mods/amxb/ r,
+  /usr/bin/mods/amxb/** mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
+  /usr/lib/amx/tr181-conntrack-query/ r,
+  /usr/lib/amx/tr181-conntrack-query/tr181-conntrack-query.so mr,
+  /usr/lib/libnetfilter*.so* mr,
 }
-

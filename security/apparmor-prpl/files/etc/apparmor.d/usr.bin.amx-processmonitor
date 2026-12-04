@@ -8,17 +8,39 @@ include <tunables/global>
 
 # No template variables specified
 
-profile amx-processmonitor /usr/bin/amx-processmonitor flags=(attach_disconnected, complain) {
+profile amx-processmonitor /usr/bin/amx-processmonitor flags=(attach_disconnected, mediate_deleted) {
   include <abstractions/base>
 
+  capability dac_override,
+  capability chown,
+  capability dac_read_search,
+  capability setuid,
+  capability setgid,
+  capability kill,
+  capability sys_ptrace,
+
   /usr/bin/amx-processmonitor mr,
-
-  # No abstractions specified
-
-  # No policy groups specified
-
-  # No read paths specified
-
-  # No write paths specified
+  /etc/amx/amx-processmonitor/ r,
+  /etc/amx/amx-processmonitor/** r,
+  /etc/amx/global.d/ r,
+  /etc/amx/global.d/** r,
+  /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
+  /etc/amx/modules/mod_sahtrace.odl r,
+  /etc/amx/modules/mod_pcm_svc.odl r,
+  /etc/config/amx-processmonitor/ rw,
+  /etc/config/amx-processmonitor/odl/ rw,
+  /etc/config/amx-processmonitor/** rw,
+  /etc/group r,
+  /etc/passwd r,
+  /proc/ r,
+  /proc/[0-9]*/comm r,
+  /tmp/run/amx-processmonitor.pid w,
+  /tmp/run/odhcpd.pid r,
+  /usr/bin/mods/amxb/ r,
+  /usr/bin/mods/amxb/** mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
+  /usr/lib/amx/amx-processmonitor/ r,
+  /usr/lib/amx/amx-processmonitor/amx-processmonitor.so mr,
 }
-

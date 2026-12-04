@@ -8,17 +8,39 @@ include <tunables/global>
 
 # No template variables specified
 
-profile hosts-manager /usr/bin/hosts-manager flags=(attach_disconnected, complain) {
+profile hosts-manager /usr/bin/hosts-manager flags=(attach_disconnected, mediate_deleted) {
   include <abstractions/base>
 
+  capability dac_override,
+  capability chown,
+  capability setuid,
+  capability setgid,
+
   /usr/bin/hosts-manager mr,
-
-  # No abstractions specified
-
-  # No policy groups specified
-
-  # No read paths specified
-
-  # No write paths specified
+  /etc/amx/global.d/ r,
+  /etc/amx/global.d/** r,
+  /etc/amx/hosts-manager/extensions/ r,
+  /etc/amx/hosts-manager/extensions/hosts-manager_usp.odl r,
+  /etc/amx/hosts-manager/ r,
+  /etc/amx/hosts-manager/** r,
+  /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
+  /etc/amx/modules/mod_pcm_svc.odl r,
+  /etc/amx/modules/mod_sahtrace.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/config/hosts-manager/ rw,
+  /etc/config/hosts-manager/odl/ rw,
+  /etc/config/hosts-manager/** rw,
+  /etc/group r,
+  /etc/passwd r,
+  /tmp/run/hosts-manager.pid w,
+  /usr/bin/mods/amxb/ r,
+  /usr/bin/mods/amxb/** mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
+  /usr/lib/amx/hosts-manager/ r,
+  /usr/lib/amx/hosts-manager/hosts-manager.so mr,
+  /usr/lib/amx/hosts-manager/modules r,
+  /usr/lib/amx/hosts-manager/modules/** mr,
+  /usr/lib/libtr181-hosts*.so* mr,
 }
-

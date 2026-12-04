@@ -8,17 +8,63 @@ include <tunables/global>
 
 # No template variables specified
 
-profile tr181-neighbordiscovery /usr/bin/tr181-neighbordiscovery flags=(attach_disconnected, complain) {
+profile tr181-neighbordiscovery /usr/bin/tr181-neighbordiscovery flags=(attach_disconnected, mediate_deleted) {
   include <abstractions/base>
 
+  capability net_admin,
+  capability net_raw,
+  capability dac_override,
+  capability setuid,
+  capability setgid,
+
   /usr/bin/tr181-neighbordiscovery mr,
-
-  # No abstractions specified
-
-  # No policy groups specified
-
-  # No read paths specified
-
-  # No write paths specified
+  /etc/amx/global.d/ r,
+  /etc/amx/global.d/** r,
+  /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
+  /etc/amx/modules/mod_pcm_svc.odl r,
+  /etc/amx/modules/mod_sahtrace.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/amx/tr181-neighbordiscovery/extensions/ r,
+  /etc/amx/tr181-neighbordiscovery/extensions/tr181-neighbordiscovery_usp.odl r,
+  /etc/amx/tr181-neighbordiscovery/ r,
+  /etc/amx/tr181-neighbordiscovery/** r,
+  /etc/config/tr181-neighbordiscovery/ rw,
+  /etc/config/tr181-neighbordiscovery/** rw,
+  /etc/group r,
+  /etc/passwd r,
+  /proc/sys/net/ipv6/conf/br-guest/accept_ra r,
+  /proc/sys/net/ipv6/conf/br-guest/accept_ra_defrtr rw,
+  /proc/sys/net/ipv6/conf/br-guest/autoconf rw,
+  /proc/sys/net/ipv6/conf/br-guest/dad_transmits r,
+  /proc/sys/net/ipv6/conf/br-guest/forwarding r,
+  /proc/sys/net/ipv6/conf/br-guest/router_solicitation_interval r,
+  /proc/sys/net/ipv6/conf/br-guest/router_solicitation_max_interval r,
+  /proc/sys/net/ipv6/conf/br-guest/router_solicitations r,
+  /proc/sys/net/ipv6/conf/br-lan/accept_ra r,
+  /proc/sys/net/ipv6/conf/br-lan/accept_ra_defrtr rw,
+  /proc/sys/net/ipv6/conf/br-lan/autoconf rw,
+  /proc/sys/net/ipv6/conf/br-lan/dad_transmits r,
+  /proc/sys/net/ipv6/conf/br-lan/forwarding r,
+  /proc/sys/net/ipv6/conf/br-lan/router_solicitation_interval r,
+  /proc/sys/net/ipv6/conf/br-lan/router_solicitation_max_interval r,
+  /proc/sys/net/ipv6/conf/br-lan/router_solicitations r,
+  /proc/sys/net/ipv6/conf/br-lcm/accept_ra r,
+  /proc/sys/net/ipv6/conf/br-lcm/accept_ra_defrtr rw,
+  /proc/sys/net/ipv6/conf/br-lcm/autoconf rw,
+  /proc/sys/net/ipv6/conf/br-lcm/dad_transmits r,
+  /proc/sys/net/ipv6/conf/br-lcm/forwarding r,
+  /proc/sys/net/ipv6/conf/br-lcm/router_solicitation_interval r,
+  /proc/sys/net/ipv6/conf/br-lcm/router_solicitation_max_interval r,
+  /proc/sys/net/ipv6/conf/br-lcm/router_solicitations r,
+  /proc/sys/net/ipv6/neigh/br-guest/retrans_time_ms r,
+  /proc/sys/net/ipv6/neigh/br-lan/retrans_time_ms r,
+  /proc/sys/net/ipv6/neigh/br-lcm/retrans_time_ms r,
+  /tmp/run/tr181-neighbordiscovery.pid w,
+  /usr/bin/mods/amxb/ r,
+  /usr/bin/mods/amxb/** mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/** mr,
+  /usr/lib/amx/tr181-neighbordiscovery/ r,
+  /usr/lib/amx/tr181-neighbordiscovery/tr181-neighbordiscovery.so mr,
 }
-

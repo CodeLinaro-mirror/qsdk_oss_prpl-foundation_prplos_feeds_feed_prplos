@@ -8,17 +8,29 @@ include <tunables/global>
 
 # No template variables specified
 
-profile pcm-manager /usr/bin/pcm-manager flags=(attach_disconnected, complain) {
+profile pcm-manager /usr/bin/pcm-manager flags=(attach_disconnected) {
   include <abstractions/base>
 
   /usr/bin/pcm-manager mr,
-
-  # No abstractions specified
-
-  # No policy groups specified
-
-  # No read paths specified
-
-  # No write paths specified
+  /etc/amx/global.d/ r,
+  /etc/amx/global.d/01_global_variables.odl r,
+  /etc/amx/modules/global_trace.odl r,
+  /etc/amx/modules/global_variables.odl r,
+  /etc/amx/modules/mod_pcm_svc.odl r,
+  /etc/amx/modules/mod_sahtrace.odl r,
+  /etc/amx/modules/usp/local-agent.odl r,
+  /etc/amx/pcm-manager/PersistentConfiguration-config.odl r,
+  /etc/amx/pcm-manager/PersistentConfiguration-definition.odl r,
+  /etc/amx/pcm-manager/PersistentConfiguration-schema.odl r,
+  /etc/amx/pcm-manager/PersistentConfiguration-service.odl r,
+  /etc/amx/pcm-manager/extensions/ r,
+  /etc/amx/pcm-manager/extensions/pcm-manager_usp.odl r,
+  /etc/amx/pcm-manager/pcm-manager.odl r,
+  /etc/config/pcm-manager/odl/ r,
+  /etc/config/pcm-manager/odl/pcm-manager.odl rw,
+  /etc/config/pcm-manager/odl/pcm-manager.odl.tmp rw,
+  /usr/bin/mods/amxb/ r,
+  /usr/bin/mods/amxb/05-mod-amxb-ubus.so mr,
+  /usr/bin/mods/usp/ r,
+  /usr/bin/mods/usp/mod-amxb-usp.so mr,
 }
-
