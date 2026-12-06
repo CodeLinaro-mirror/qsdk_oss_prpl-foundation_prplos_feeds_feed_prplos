@@ -1,13 +1,13 @@
 include $(TOPDIR)/rules.mk
  
 PKG_NAME:=tr181-barometer
-PKG_VERSION:=feature_PCF_2326
+PKG_VERSION:=feature_PCF_2326_7f671766
 SHORT_DESCRIPTION:=TR-181 Barometer Manager
  
 PKG_SOURCE_PROTO:=git
-PKG_SOURCE_VERSION:=feature_PCF_2326
+PKG_SOURCE_VERSION:=7f6717661f38aefe60bcff069fb9acc4d5a10fa9
 PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/components/core/plugins/tr181-barometer.git
-PKG_MIRROR_HASH:=3a540561db310dcc7ceea0ce0900622939a2e1c91beab15fad57f01b1abe80ca
+PKG_MIRROR_HASH:=b3e25ea9975f3ca256bfdc3444a222ed2dc00d36cce99a3788e2491341345b38
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
 PKG_MAINTAINER:= Sriya Nair <sriya.n@tataelxsi.co.in>
 PKG_LICENSE:=BSD-2-Clause-Patent
