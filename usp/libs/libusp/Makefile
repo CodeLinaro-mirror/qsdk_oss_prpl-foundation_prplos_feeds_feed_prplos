@@ -3,14 +3,13 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=libusp
-PKG_VERSION:=dev_PPW-2084
+PKG_VERSION:=v2.12.1
 SHORT_DESCRIPTION:=converts protobuf messages to amx variants
 
-PKG_SOURCE_PROTO:=git
-PKG_SOURCE_VERSION:=dev_PPW-2084
-PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/components/core/libraries/libusp.git
-PKG_MIRROR_HASH:=skip
-PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
+PKG_SOURCE:=libusp-v2.12.1.tar.gz
+PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/components/core/libraries/libusp/-/archive/v2.12.1
+PKG_HASH:=382709bbb4026f3ac1be43f7c1b7f0174ee97b58650f375d9fa201a1989c4ea7
+PKG_BUILD_DIR:=$(BUILD_DIR)/libusp-v2.12.1
 PKG_MAINTAINER:=Soft At Home <support.opensource@softathome.com>
 PKG_LICENSE:=BSD-2-Clause-Patent OBUSPA
 PKG_LICENSE_FILES:=LICENSE.BSD LICENSE.OBUSPA
