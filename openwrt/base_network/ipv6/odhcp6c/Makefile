@@ -8,12 +8,14 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=odhcp6c
+PKG_VERSION:=dev_PPW-547
 PKG_RELEASE:=20
 
 PKG_SOURCE_PROTO:=git
-PKG_SOURCE_VERSION:=e59c15cc1e4f97d5d0b6a20f9444b08b2e93db22
+PKG_SOURCE_VERSION:=dev_PPW-547
 PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/mirrors/odhcp6c.git
-PKG_MIRROR_HASH:=55447a98cbc3b786c2e67cad7cc2723e67dd865a8b8165838ffb08d491f4b562
+PKG_MIRROR_HASH:=skip
+PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
 
 PKG_MAINTAINER:=Hans Dedecker <dedeckeh@gmail.com>
 PKG_LICENSE:=GPL-2.0
