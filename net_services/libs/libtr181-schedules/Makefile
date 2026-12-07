@@ -3,13 +3,14 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=libtr181-schedules
-PKG_VERSION:=v0.4.0
+PKG_VERSION:=dev_v12
 SHORT_DESCRIPTION:=Library to easily subscribe on schedules events
 
-PKG_SOURCE:=libtr181-schedules-v0.4.0.tar.gz
-PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/components/core/libraries/libtr181-schedules/-/archive/v0.4.0
-PKG_HASH:=8c6cb597b7b4cd11aea29d7246184b43e1f70920c36be2f4f5e66455a2f7cc28
-PKG_BUILD_DIR:=$(BUILD_DIR)/libtr181-schedules-v0.4.0
+PKG_SOURCE_PROTO:=git
+PKG_SOURCE_VERSION:=dev_v12
+PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/components/core/libraries/libtr181-schedules.git
+PKG_MIRROR_HASH:=skip
+PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
 PKG_MAINTAINER:=Soft At Home <support.opensource@softathome.com>
 PKG_LICENSE:=BSD-2-Clause-Patent
 PKG_LICENSE_FILES:=LICENSE
