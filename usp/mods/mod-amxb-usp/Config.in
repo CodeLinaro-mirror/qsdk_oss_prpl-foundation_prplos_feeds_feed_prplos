@@ -17,6 +17,14 @@ config SAH_MOD_AMXB_USP_INSTALL_DIR
 
 config SAH_MOD_AMXB_USP_REQUIRES_DEVICE_PREFIX
     bool "System wide default value for requires-device-prefix, which can be overwritten at odl level"
+    default y
+
+config SAH_MOD_AMXB_USP_GLOBAL_VARS
+    bool "Install global variables file"
+    default y
+
+config SAH_MOD_AMXB_USP_REGISTER_RESEND
+    bool "Workaround for an obuspa issue (PPW-414): with usp.register-retry, send the Register message again until it is answered"
     default n
 
 endmenu
