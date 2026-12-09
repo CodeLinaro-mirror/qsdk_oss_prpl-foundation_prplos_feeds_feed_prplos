@@ -1,0 +1,366 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Peter De Herdt <peter.deherdt@softathome.com>
+Date: Sun, 15 Nov 2026 15:32:19 +0000
+Subject: [PATCH] dm_exec: keep the order of messages posted during a wait
+
+Problem: after a restart of the Broker, some UDS USP Services stay
+without a registered data model. The Broker logs:
+
+ValidateUspRecord: Ignoring message from endpoint_id=... (unknown controller or USP service)
+
+for their REGISTER, and sends no answer to it.
+
+Cause: while DM_EXEC_SendRequestAndWaitForResponse() waits for a
+response, divert_to_filter_queue is true. DM_EXEC_PostUspRecord(),
+DM_EXEC_PostUdsHandshakeComplete() and DM_EXEC_PostUdsDisconnected()
+then send new messages to the filter message queue. The wait loop
+forwards each message that is not the response to the main queue, in
+order. When the response arrives, the function sets the flag back to
+false and returns. Messages that reached the filter queue after the
+response stay there, and
+ForwardPendingMessagesOnFilterQueue() appends them to the main message
+queue only later. A message posted to the main queue in the meantime
+is processed first.
+
+ProcessUdsTLV_HandshakePassword() posts the "handshake complete"
+message before it sends the handshake answer to the USP Service. So the
+USP Service can send its REGISTER only after that message is posted.
+When the message went to the filter queue and the REGISTER goes to the
+main queue, the REGISTER is processed first. The USP Service is not
+known yet, so ValidateUspRecord() ignores the REGISTER.
+
+After a restart, many USP Services register at the same time, and each
+registration causes waits (for example in SyncSubscriptions() and
+UspService_RefreshInstances()). Each wait ends with a short window in
+which a handshake can be left behind in the filter queue.
+
+Also, the exit for a disconnected USP Service and the exit for a failed
+recv() return without clearing the flag. The flag then stays true after
+the wait. The three post functions above keep posting to the filter
+queue until a later wait ends.
+
+Solution: add StopDivertingToFilterQueue() and call it on every exit of
+the wait. It forwards the rest of the filter queue to the main queue
+with ForwardPendingMessagesOnFilterQueue(), and only then clears the
+flag.
+
+Add filter_mq_mutex. PostToMessageQueue(), now used by the three post
+functions, holds it while it chooses the queue and sends the message.
+StopDivertingToFilterQueue() holds it while it forwards the filter
+queue and clears the flag. So, as long as the main queue has room, no
+message can be posted to the main queue ahead of an earlier message in
+the filter queue. No socket call blocks while the mutex is held: the
+select uses a zero timeout, and the sends use MSG_DONTWAIT.
+
+Processing the filter queue ahead of the main queue was not chosen: the
+main queue can still hold messages from before the wait, so the order
+would break in the other direction.
+
+Tested: builds with -Wall -Werror. dm_exec.c also compiles with
+REMOVE_USP_BROKER defined. The race was reproduced on a Linux PC, with
+obuspa built with -g -O0, using scripted UDS USP Services. They send
+their REGISTER once and never retry.
+
+Without pauses, the race needs a precise timing. A first USP Service
+answered a Get from the Broker with 300 parameters. A second USP
+Service sent its handshake 150 microseconds after that answer, and its
+REGISTER as soon as the handshake was answered. Without this patch, 49
+of 50 REGISTERs were ignored. With this patch, 0 of 50 were ignored.
+These rates are for this setup, not for a device.
+
+With the Broker under gdb in non-stop mode, only the data model thread
+was paused, twice, on the exit of the wait where the response is
+matched. While it was paused before the flag was cleared, the second
+USP Service completed its handshake. While it was paused after the
+flag was cleared, that USP Service sent its REGISTER. Without this
+patch, the REGISTER was ignored in 6 of 6 runs, and the USP Service
+stayed with empty DataModelPaths. With this patch, it was accepted in
+6 of 6 runs. A control run of the same scenario without the pauses
+accepted the REGISTER on both builds.
+
+References: PPW-414
+Upstream-Status: Pending
+Signed-off-by: Peter De Herdt <peter.deherdt@softathome.com>
+Sponsored-by: SoftAtHome <info@softathome.com>
+---
+ src/core/dm_exec.c | 146 ++++++++++++++++++++++++++++++++++-----------
+ 1 file changed, 112 insertions(+), 34 deletions(-)
+
+diff --git a/src/core/dm_exec.c b/src/core/dm_exec.c
+index eba5d4a1128c..7e9266fc8714 100644
+--- a/src/core/dm_exec.c
++++ b/src/core/dm_exec.c
+@@ -116,6 +116,14 @@ static int filter_mq_sockets[2] = {-1, -1};
+ 
+ // Flag to determine whether to post received USP Records to the main mesasage queue or the filter message queue
+ volatile bool divert_to_filter_queue = false;
++
++// Protects the choice between the main and the filter message queue.
++// PostToMessageQueue() holds it while it reads divert_to_filter_queue and sends.
++// StopDivertingToFilterQueue() holds it while it forwards the filter queue and clears divert_to_filter_queue.
++// Without it, a message posted to the main queue just after the flag is cleared can overtake a message
++// that is still in the filter queue. For example, a UDS USP Service's REGISTER can overtake its
++// handshake complete message. The Broker then ignores the REGISTER, because it does not know the USP Service yet.
++static pthread_mutex_t filter_mq_mutex;
+ #endif
+ 
+ //------------------------------------------------------------------------------
+@@ -383,8 +391,11 @@ void FreeDmExecMessageArguments(dm_exec_msg_t *msg);
+ void DoWorkSyncCallback(void *arg1, void *arg2);
+ void GetParameterValueCallback(void *arg1, void *arg2);
+ void SetParameterValueCallback(void *arg1, void *arg2);
++int PostToMessageQueue(dm_exec_msg_t *msg);
+ #ifndef REMOVE_USP_BROKER
+ void ForwardPendingMessagesOnFilterQueue(socket_set_t *set);
++void StartDivertingToFilterQueue(void);
++void StopDivertingToFilterQueue(void);
+ #ifdef FD_PASSING_EXPERIMENTAL
+ Usp__Msg *IsMatchingMsgId(dm_exec_msg_t *msg, char *msg_id, char *responder, Usp__Header__MsgType header_type, bool *is_handled, unsigned int *fd_key, bool *fd_res_exceeded);
+ #else
+@@ -429,6 +440,13 @@ int DM_EXEC_Init(void)
+         USP_ERR_ERRNO("socketpair(filter)", errno);
+         return USP_ERR_INTERNAL_ERROR;
+     }
++
++    // Exit if unable to create mutex protecting the choice between the main and the filter message queue
++    err = OS_UTILS_InitMutex(&filter_mq_mutex);
++    if (err != USP_ERR_OK)
++    {
++        return err;
++    }
+ #endif
+ 
+     // Exit if unable to create mutex protecting access to this subsystem
+@@ -1012,6 +1030,46 @@ int USP_PROCESS_DM_SetParameterValue(char *path, char *new_value, char *err_msg,
+     return set.err;
+ }
+ 
++/*********************************************************************//**
++**
++** PostToMessageQueue
++**
++** Sends a message to the main message queue, or to the filter message queue if the data model thread
++** is waiting for a particular response msg_id
++** NOTE: When the Broker is compiled in, the choice of queue and the send are made with filter_mq_mutex held,
++**       see StopDivertingToFilterQueue(). The caller may then wait briefly for the mutex, while the data model
++**       thread forwards the filter queue
++**
++** \param   msg - message to send. Ownership of its arguments passes to the queue only if the whole message was sent
++**
++** \return  number of bytes sent, or -1 with errno set if the send failed (the queue is full, for example)
++**
++**************************************************************************/
++int PostToMessageQueue(dm_exec_msg_t *msg)
++{
++    int bytes_sent;
++#ifndef REMOVE_USP_BROKER
++    int mq_tx_socket = main_mq_tx_socket;
++    int saved_errno;
++
++    OS_UTILS_LockMutex(&filter_mq_mutex);
++    if (divert_to_filter_queue)
++    {
++        mq_tx_socket = filter_mq_tx_socket;
++    }
++
++    // Does not block if the queue is full, discards the message instead
++    bytes_sent = send(mq_tx_socket, msg, sizeof(*msg), MSG_DONTWAIT);
++    saved_errno = errno;
++    OS_UTILS_UnlockMutex(&filter_mq_mutex);
++    errno = saved_errno;
++#else
++    bytes_sent = send(main_mq_tx_socket, msg, sizeof(*msg), MSG_DONTWAIT);
++#endif
++
++    return bytes_sent;
++}
++
+ /*********************************************************************//**
+ **
+ ** DM_EXEC_PostUspRecord
+@@ -1033,7 +1091,6 @@ void DM_EXEC_PostUspRecord(unsigned char *pbuf, int pbuf_len, char *originator,
+     dm_exec_msg_t  msg;
+     process_usp_record_msg_t *pur;
+     int bytes_sent;
+-    int mq_tx_socket = main_mq_tx_socket;
+     int err = USP_ERR_INTERNAL_ERROR;
+ 
+     // Exit if message queue is not setup yet
+@@ -1054,16 +1111,8 @@ void DM_EXEC_PostUspRecord(unsigned char *pbuf, int pbuf_len, char *originator,
+     pur->role_instance = role_instance;
+     DM_EXEC_CopyMTPConnection(&pur->mtp_conn, mtpc);
+ 
+-#ifndef REMOVE_USP_BROKER
+     // Send this message to the filter queue first, if the data model is waiting for a particular response msg_id
+-    if (divert_to_filter_queue)
+-    {
+-        mq_tx_socket = filter_mq_tx_socket;
+-    }
+-#endif
+-
+-    // Send the message - does not block if the queue is full, discards the message instead
+-    bytes_sent = send(mq_tx_socket, &msg, sizeof(msg), MSG_DONTWAIT);
++    bytes_sent = PostToMessageQueue(&msg);
+     if (bytes_sent != sizeof(msg))
+     {
+         char buf[USP_ERR_MAXLEN];
+@@ -1264,7 +1313,6 @@ void DM_EXEC_PostUdsHandshakeComplete(char *endpoint_id, int instance, uds_path_
+     dm_exec_msg_t  msg;
+     uds_complete_msg_t *ucm;
+     int bytes_sent;
+-    int mq_tx_socket = main_mq_tx_socket;
+ 
+     // Form message
+     memset(&msg, 0, sizeof(msg));
+@@ -1275,18 +1323,10 @@ void DM_EXEC_PostUdsHandshakeComplete(char *endpoint_id, int instance, uds_path_
+     ucm->path_type = path_type;
+     ucm->conn_id = conn_id;
+ 
+-#ifndef REMOVE_USP_BROKER
+     // Send this message to the filter queue first, if the data model is waiting for a particular response msg_id
+     // This is necessary to ensure that disconnect and handshake messages are always processed in the correct order
+     // (Since disconnect messages must be sent to the filter queue, handshake messages must be sent too to ensure correct ordering)
+-    if (divert_to_filter_queue)
+-    {
+-        mq_tx_socket = filter_mq_tx_socket;
+-    }
+-#endif
+-
+-    // Send the message - does not block if the queue is full, discards the message instead
+-    bytes_sent = send(mq_tx_socket, &msg, sizeof(msg), MSG_DONTWAIT);
++    bytes_sent = PostToMessageQueue(&msg);
+     if (bytes_sent != sizeof(msg))
+     {
+         char buf[USP_ERR_MAXLEN];
+@@ -1314,7 +1354,6 @@ void DM_EXEC_PostUdsDisconnected(char *endpoint_id, uds_path_t path_type)
+     dm_exec_msg_t  msg;
+     uds_disconnected_msg_t *udm;
+     int bytes_sent;
+-    int mq_tx_socket = main_mq_tx_socket;
+ 
+     // Form message
+     memset(&msg, 0, sizeof(msg));
+@@ -1323,18 +1362,10 @@ void DM_EXEC_PostUdsDisconnected(char *endpoint_id, uds_path_t path_type)
+     udm->endpoint_id = USP_STRDUP(endpoint_id);
+     udm->path_type = path_type;
+ 
+-#ifndef REMOVE_USP_BROKER
+     // Send this message to the filter queue first, if the data model is waiting for a particular response msg_id
+     // Disconnect messages are sent to the filter queue because we want the Broker's sync handler to know if
+     // a USP Service that it's waiting for a response from has disconnected.
+-    if (divert_to_filter_queue)
+-    {
+-        mq_tx_socket = filter_mq_tx_socket;
+-    }
+-#endif
+-
+-    // Send the message - does not block if the queue is full, discards the message instead
+-    bytes_sent = send(mq_tx_socket, &msg, sizeof(msg), MSG_DONTWAIT);
++    bytes_sent = PostToMessageQueue(&msg);
+     if (bytes_sent != sizeof(msg))
+     {
+         char buf[USP_ERR_MAXLEN];
+@@ -1794,7 +1825,7 @@ Usp__Msg *DM_EXEC_SendRequestAndWaitForResponseWithFds(char *endpoint_id, Usp__M
+     // Divert all new posts of received USP records to the filter message queue
+     // so that we can inspect them, before forwarding them to the main message queue
+     // if they're not the response we're waiting for
+-    divert_to_filter_queue = true;
++    StartDivertingToFilterQueue();
+ 
+     // Send the request message
+     MSG_HANDLER_QueueMessage(endpoint_id, req, mtpc);
+@@ -1821,6 +1852,7 @@ Usp__Msg *DM_EXEC_SendRequestAndWaitForResponseWithFds(char *endpoint_id, Usp__M
+             if (bytes_read != sizeof(msg))
+             {
+                 USP_ERR_SetMessage("%s: recv() did not return a full message", __FUNCTION__);
++                StopDivertingToFilterQueue();
+                 return NULL;
+             }
+ 
+@@ -1841,6 +1873,7 @@ Usp__Msg *DM_EXEC_SendRequestAndWaitForResponseWithFds(char *endpoint_id, Usp__M
+                         USP_LOG_Error("%s(%d): send of disconnected failed : (err=%d) %s", __FUNCTION__, __LINE__, errno, USP_ERR_ToString(errno, buf, sizeof(buf)) );
+                         FreeDmExecMessageArguments(&msg);
+                     }
++                    StopDivertingToFilterQueue();
+                     return NULL;
+                 }
+             }
+@@ -1854,7 +1887,7 @@ Usp__Msg *DM_EXEC_SendRequestAndWaitForResponseWithFds(char *endpoint_id, Usp__M
+ #endif
+             if (resp != NULL)
+             {
+-                divert_to_filter_queue = false;     // Switch back to posting to the main message queue
++                StopDivertingToFilterQueue();       // Switch back to posting to the main message queue
+                 FreeDmExecMessageArguments(&msg);
+                 return resp;
+             }
+@@ -1886,7 +1919,7 @@ Usp__Msg *DM_EXEC_SendRequestAndWaitForResponseWithFds(char *endpoint_id, Usp__M
+     USP_ERR_SetMessage("%s: Timed out waiting for response msg_id=%s from endpoint=%s", __FUNCTION__, wanted_msg_id, endpoint_id);
+ 
+     // Switch back to posting to the main message queue
+-    divert_to_filter_queue = false;
++    StopDivertingToFilterQueue();
+     return NULL;
+ }
+ #endif // REMOVE_USP_BROKER
+@@ -2535,7 +2568,7 @@ void FreeDmExecMessageArguments(dm_exec_msg_t *msg)
+ **
+ ** Forward all messages on the filter message queue to the main message queue
+ ** This is necessary to cope with any pending messages in the filter queue that
+-** have not been processed by DM_EXEC_SendAndProcessResponse()
++** have not been processed by DM_EXEC_SendRequestAndWaitForResponse()
+ **
+ ** \param   set - pointer to socket set structure containing sockets with activity on them
+ **
+@@ -2581,6 +2614,51 @@ void ForwardPendingMessagesOnFilterQueue(socket_set_t *set)
+     }
+ }
+ 
++/*********************************************************************//**
++**
++** StartDivertingToFilterQueue
++**
++** Makes PostToMessageQueue() send new messages to the filter message queue instead of the main message queue
++** Called by the data model thread, before it sends a request and waits for its response
++**
++** \param   None
++**
++** \return  None
++**
++**************************************************************************/
++void StartDivertingToFilterQueue(void)
++{
++    OS_UTILS_LockMutex(&filter_mq_mutex);
++    divert_to_filter_queue = true;
++    OS_UTILS_UnlockMutex(&filter_mq_mutex);
++}
++
++/*********************************************************************//**
++**
++** StopDivertingToFilterQueue
++**
++** Forwards all messages still on the filter message queue to the main message queue,
++** then makes PostToMessageQueue() send new messages to the main message queue again
++** Called by the data model thread on every exit of DM_EXEC_SendRequestAndWaitForResponse()
++** NOTE: The mutex is held while the filter queue is forwarded and the flag is cleared, so that no message
++**       can be posted to the main queue ahead of a message that was posted earlier to the filter queue
++** NOTE: No socket call made with the mutex held blocks: the select uses a zero timeout and the sends use MSG_DONTWAIT
++**
++** \param   None
++**
++** \return  None (any errors that occur are handled internally)
++**
++**************************************************************************/
++void StopDivertingToFilterQueue(void)
++{
++    socket_set_t set;
++
++    OS_UTILS_LockMutex(&filter_mq_mutex);
++    ForwardPendingMessagesOnFilterQueue(&set);
++    divert_to_filter_queue = false;
++    OS_UTILS_UnlockMutex(&filter_mq_mutex);
++}
++
+ /*********************************************************************//**
+ **
+ ** IsMatchingMsgId
