@@ -3,13 +3,14 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=tr181-bridging
-PKG_VERSION:=v2.18.1
+PKG_VERSION:=PPW-2582-mac-event-sub-fix
 SHORT_DESCRIPTION:=Implementation of Device
 
-PKG_SOURCE:=tr181-bridging-v2.18.1.tar.gz
-PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/components/core/plugins/tr181-bridging/-/archive/v2.18.1
-PKG_HASH:=7c62381d61b84994a9fb4e3f0504c562314822438968c36235d74fc37b1dad6c
-PKG_BUILD_DIR:=$(BUILD_DIR)/tr181-bridging-v2.18.1
+PKG_SOURCE_PROTO:=git
+PKG_SOURCE_VERSION:=PPW-2582-mac-event-sub-fix
+PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/components/core/plugins/tr181-bridging.git
+PKG_MIRROR_HASH:=skip
+PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
 PKG_MAINTAINER:=Soft At Home <support.opensource@softathome.com>
 PKG_LICENSE:=BSD-2-Clause-Patent
 PKG_LICENSE_FILES:=LICENSE
