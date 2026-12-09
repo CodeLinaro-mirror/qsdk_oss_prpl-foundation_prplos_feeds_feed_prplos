@@ -1,15 +1,15 @@
-# WARNING: Automatically generated file using BAF (Build system Agnostic File) tooling
+# WARNING: Automatically generated file using BAF (Build system Agnostic File) tooling (version v2.39.3)
 # WARNING: You should contribute changes to https://gitlab.com/prpl-foundation/components/core/modules/mod-dns-unbound/-/blob/main/baf.yml instead
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=mod-dns-unbound
-PKG_VERSION:=v1.13.0
+PKG_VERSION:=v1.15.1
 SHORT_DESCRIPTION:=Ambiorix module to manage Unbound as DNS forwarder
 
-PKG_SOURCE:=mod-dns-unbound-v1.13.0.tar.gz
-PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/components/core/modules/mod-dns-unbound/-/archive/v1.13.0
-PKG_HASH:=a510057a1d714cb2f0aed6c7ce00f0137fcd0a9b56498f23efd30b6072240aef
-PKG_BUILD_DIR:=$(BUILD_DIR)/mod-dns-unbound-v1.13.0
+PKG_SOURCE:=mod-dns-unbound-v1.15.1.tar.gz
+PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/components/core/modules/mod-dns-unbound/-/archive/v1.15.1
+PKG_HASH:=498e4223df49163c718c19b507c5de9fbcc784ec50d72cd6cb915c934b310e78
+PKG_BUILD_DIR:=$(BUILD_DIR)/mod-dns-unbound-v1.15.1
 PKG_MAINTAINER:=Soft At Home <support.opensource@softathome.com>
 PKG_LICENSE:=BSD-2-Clause-Patent
 PKG_LICENSE_FILES:=LICENSE
