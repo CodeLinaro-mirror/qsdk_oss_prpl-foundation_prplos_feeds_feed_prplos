@@ -3,13 +3,13 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=tr181-dns
-PKG_VERSION:=v3.16.0
+PKG_VERSION:=v3.16.1
 SHORT_DESCRIPTION:=dns plugin
 
-PKG_SOURCE:=tr181-dns-v3.16.0.tar.gz
-PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/components/core/plugins/tr181-dns/-/archive/v3.16.0
-PKG_HASH:=6ffdfde753f13531ccd097d7633b49cddf28d8b2003335da84d6fc778f1a5a3c
-PKG_BUILD_DIR:=$(BUILD_DIR)/tr181-dns-v3.16.0
+PKG_SOURCE:=tr181-dns-v3.16.1.tar.gz
+PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/components/core/plugins/tr181-dns/-/archive/v3.16.1
+PKG_HASH:=fc65c02c29fd2db0c977744404508d9ae97880d7524e7b582ac999e670304403
+PKG_BUILD_DIR:=$(BUILD_DIR)/tr181-dns-v3.16.1
 PKG_MAINTAINER:=Soft At Home <support.opensource@softathome.com>
 PKG_LICENSE:=BSD-2-Clause-Patent
 PKG_LICENSE_FILES:=LICENSE
