@@ -3,13 +3,13 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=odl-generator
-PKG_VERSION:=v1.20.1
+PKG_VERSION:=v1.20.2
 SHORT_DESCRIPTION:=Odl generator using ucode
 
-PKG_SOURCE:=odl-generator-v1.20.1.tar.gz
-PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/components/utilities/odl-generator/-/archive/v1.20.1
-PKG_HASH:=4852e3b677b5892da85a7240e630ac3560873118b69a9b3e3d0ed108c6b55cec
-PKG_BUILD_DIR:=$(BUILD_DIR)/odl-generator-v1.20.1
+PKG_SOURCE:=odl-generator-v1.20.2.tar.gz
+PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/components/utilities/odl-generator/-/archive/v1.20.2
+PKG_HASH:=911890c6ed318ceef58c1b800fdfd5489dd409429ed2a8258d97ec69d6fb0c9a
+PKG_BUILD_DIR:=$(BUILD_DIR)/odl-generator-v1.20.2
 PKG_MAINTAINER:=Soft At Home <support.opensource@softathome.com>
 PKG_LICENSE:=BSD-2-Clause-Patent
 PKG_LICENSE_FILES:=LICENSE
