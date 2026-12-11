@@ -3,13 +3,14 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=tr181-ipsec
-PKG_VERSION:=v0.7.1
+PKG_VERSION:=dev_PPW-2712
 SHORT_DESCRIPTION:=Implementation of Device
 
-PKG_SOURCE:=tr181-ipsec-v0.7.1.tar.gz
-PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/components/core/plugins/tr181-ipsec/-/archive/v0.7.1
-PKG_HASH:=03ae46e80c8465e2d57952b215d016dff7807621fa4c45a85a0d8db3494a3513
-PKG_BUILD_DIR:=$(BUILD_DIR)/tr181-ipsec-v0.7.1
+PKG_SOURCE_PROTO:=git
+PKG_SOURCE_VERSION:=dev_PPW-2712
+PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/components/core/plugins/tr181-ipsec.git
+PKG_MIRROR_HASH:=skip
+PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
 PKG_MAINTAINER:=Soft At Home <support.opensource@softathome.com>
 PKG_LICENSE:=BSD-2-Clause-Patent
 PKG_LICENSE_FILES:=LICENSE
