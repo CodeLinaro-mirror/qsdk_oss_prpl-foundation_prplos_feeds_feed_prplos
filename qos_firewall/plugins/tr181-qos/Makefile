@@ -3,13 +3,14 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=tr181-qos
-PKG_VERSION:=v4.21.0
+PKG_VERSION:=ppw-664-children-writable
 SHORT_DESCRIPTION:=TR-181 QoS model plugin
 
-PKG_SOURCE:=tr181-qos-v4.21.0.tar.gz
-PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/components/core/plugins/tr181-qos/-/archive/v4.21.0
-PKG_HASH:=7841ccc7ad5eeb3dba905025e34e78e5dcdbb1d821b684b540c27a2ee804ff68
-PKG_BUILD_DIR:=$(BUILD_DIR)/tr181-qos-v4.21.0
+PKG_SOURCE_PROTO:=git
+PKG_SOURCE_VERSION:=ppw-664-children-writable
+PKG_SOURCE_URL:=https://gitlab.com/prpl-foundation/components/core/plugins/tr181-qos.git
+PKG_MIRROR_HASH:=skip
+PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
 PKG_MAINTAINER:=Soft At Home <support.opensource@softathome.com>
 PKG_LICENSE:=BSD-2-Clause-Patent
 PKG_LICENSE_FILES:=LICENSE
