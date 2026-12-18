@@ -10,7 +10,7 @@
             parameter Enable = true;
             parameter Name = "afc";
             parameter CADirURI = "file:///usr/share/ca-certificates/afc";
-            parameter CAFileURI = "file:///usr/share/ca-certificates/afc/afc_ca.pem";
+            parameter CAFileURI = "file:///usr/share/ca-certificates/afc/ca-certificate.crt";
         }
 
     }

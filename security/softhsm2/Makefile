@@ -47,7 +47,7 @@ define Package/softhsm2/install
 	$(CP) ./files/ca.crt $(1)/usr/share/ca-certificates/test/ca-certificate.crt
 	$(LN) ca.crt $(1)/usr/share/ca-certificates/test/3387b84d.0
 	$(CP) ./files/01_softhsm_test_ca.odl $(1)/etc/amx/tr181-security/defaults.d/
-	$(CP) ./files/afc_ca.pem $(1)/usr/share/ca-certificates/afc/afc_ca.pem
+	$(CP) ./files/afc_ca.pem $(1)/usr/share/ca-certificates/afc/ca-certificate.crt
 endef
 
 $(eval $(call BuildPackage,softhsm2))
